@@ -1,81 +1,30 @@
-// Comprehensive Tailwind CSS utility class decoder
-// Maps common Tailwind utility classes to their generated CSS equivalents
-
 const SPACING_SCALE: Record<string, string> = {
-    '0': '0px',
-    'px': '1px',
-    '0.5': '2px',
-    '1': '4px',
-    '1.5': '6px',
-    '2': '8px',
-    '2.5': '10px',
-    '3': '12px',
-    '3.5': '14px',
-    '4': '16px',
-    '5': '20px',
-    '6': '24px',
-    '7': '28px',
-    '8': '32px',
-    '9': '36px',
-    '10': '40px',
-    '11': '44px',
-    '12': '48px',
-    '14': '56px',
-    '16': '64px',
-    '20': '80px',
-    '24': '96px',
-    '28': '112px',
-    '32': '128px',
-    '36': '144px',
-    '40': '160px',
-    '44': '176px',
-    '48': '192px',
-    '52': '208px',
-    '56': '224px',
-    '60': '240px',
-    '64': '256px',
-    '72': '288px',
-    '80': '320px',
-    '96': '384px',
+    '0': '0px', 'px': '1px', '0.5': '2px', '1': '4px', '1.5': '6px',
+    '2': '8px', '2.5': '10px', '3': '12px', '3.5': '14px', '4': '16px',
+    '5': '20px', '6': '24px', '7': '28px', '8': '32px', '9': '36px',
+    '10': '40px', '11': '44px', '12': '48px', '14': '56px', '16': '64px',
+    '20': '80px', '24': '96px', '28': '112px', '32': '128px', '36': '144px',
+    '40': '160px', '44': '176px', '48': '192px', '52': '208px', '56': '224px',
+    '60': '240px', '64': '256px', '72': '288px', '80': '320px', '96': '384px',
 };
 
 const PERCENTAGE_SCALE: Record<string, string> = {
-    '1/2': '50%',
-    '1/3': '33.333333%',
-    '2/3': '66.666667%',
-    '1/4': '25%',
-    '2/4': '50%',
-    '3/4': '75%',
-    '1/5': '20%',
-    '2/5': '40%',
-    '3/5': '60%',
-    '4/5': '80%',
-    '1/6': '16.666667%',
-    '2/6': '33.333333%',
-    '3/6': '50%',
-    '4/6': '66.666667%',
-    '5/6': '83.333333%',
-    '1/12': '8.333333%',
-    '2/12': '16.666667%',
-    '3/12': '25%',
-    '4/12': '33.333333%',
-    '5/12': '41.666667%',
-    '6/12': '50%',
-    '7/12': '58.333333%',
-    '8/12': '66.666667%',
-    '9/12': '75%',
-    '10/12': '83.333333%',
-    '11/12': '91.666667%',
-    'full': '100%',
-    'screen': '100vw',
-    'min': 'min-content',
-    'max': 'max-content',
-    'fit': 'fit-content',
+    '1/2': '50%', '1/3': '33.333333%', '2/3': '66.666667%',
+    '1/4': '25%', '2/4': '50%', '3/4': '75%',
+    '1/5': '20%', '2/5': '40%', '3/5': '60%', '4/5': '80%',
+    '1/6': '16.666667%', '2/6': '33.333333%', '3/6': '50%',
+    '4/6': '66.666667%', '5/6': '83.333333%',
+    '1/12': '8.333333%', '2/12': '16.666667%', '3/12': '25%',
+    '4/12': '33.333333%', '5/12': '41.666667%', '6/12': '50%',
+    '7/12': '58.333333%', '8/12': '66.666667%', '9/12': '75%',
+    '10/12': '83.333333%', '11/12': '91.666667%',
+    'full': '100%', 'screen': '100vw', 'min': 'min-content',
+    'max': 'max-content', 'fit': 'fit-content',
 };
 
 const COLOR_MAP: Record<string, string> = {
-    'black': '#000000',
-    'white': '#ffffff',
+    'black': '#000000', 'white': '#ffffff', 'transparent': 'transparent',
+    'current': 'currentColor', 'inherit': 'inherit',
     'slate-50': '#f8fafc', 'slate-100': '#f1f5f9', 'slate-200': '#e2e8f0', 'slate-300': '#cbd5e1',
     'slate-400': '#94a3b8', 'slate-500': '#64748b', 'slate-600': '#475569', 'slate-700': '#334155',
     'slate-800': '#1e293b', 'slate-900': '#0f172a', 'slate-950': '#020617',
@@ -142,25 +91,15 @@ const COLOR_MAP: Record<string, string> = {
     'rose-50': '#fff1f2', 'rose-100': '#ffe4e6', 'rose-200': '#fecdd3', 'rose-300': '#fda4af',
     'rose-400': '#fb7185', 'rose-500': '#f43f5e', 'rose-600': '#e11d48', 'rose-700': '#be123c',
     'rose-800': '#9f1239', 'rose-900': '#881337', 'rose-950': '#4c0519',
-    'transparent': 'transparent',
-    'current': 'currentColor',
-    'inherit': 'inherit',
 };
 
 const FONT_SIZE_MAP: Record<string, string | string[]> = {
-    'xs': ['0.75rem', '1rem'],
-    'sm': ['0.875rem', '1.25rem'],
-    'base': ['1rem', '1.5rem'],
-    'lg': ['1.125rem', '1.75rem'],
-    'xl': ['1.25rem', '1.75rem'],
-    '2xl': ['1.5rem', '2rem'],
-    '3xl': ['1.875rem', '2.25rem'],
-    '4xl': ['2.25rem', '2.5rem'],
-    '5xl': ['3rem', '1'],
-    '6xl': ['3.75rem', '1'],
-    '7xl': ['4.5rem', '1'],
-    '8xl': ['6rem', '1'],
-    '9xl': ['8rem', '1'],
+    'xs': ['0.75rem', '1rem'], 'sm': ['0.875rem', '1.25rem'],
+    'base': ['1rem', '1.5rem'], 'lg': ['1.125rem', '1.75rem'],
+    'xl': ['1.25rem', '1.75rem'], '2xl': ['1.5rem', '2rem'],
+    '3xl': ['1.875rem', '2.25rem'], '4xl': ['2.25rem', '2.5rem'],
+    '5xl': ['3rem', '1'], '6xl': ['3.75rem', '1'], '7xl': ['4.5rem', '1'],
+    '8xl': ['6rem', '1'], '9xl': ['8rem', '1'],
 };
 
 const FONT_WEIGHT_MAP: Record<string, string> = {
@@ -185,32 +124,25 @@ const BORDER_RADIUS_MAP: Record<string, string> = {
 };
 
 const Z_INDEX_MAP: Record<string, string> = {
-    '0': '0', '10': '10', '20': '20', '30': '30', '40': '40', '50': '50',
-    'auto': 'auto',
+    '0': '0', '10': '10', '20': '20', '30': '30', '40': '40', '50': '50', 'auto': 'auto',
 };
 
 function getSpacing(value: string): string | undefined {
     if (SPACING_SCALE[value] !== undefined) return SPACING_SCALE[value];
     if (value.endsWith('px')) return value;
-    if (value.startsWith('[') && value.endsWith(']')) {
-        return value.slice(1, -1);
-    }
+    if (value.startsWith('[') && value.endsWith(']')) return value.slice(1, -1);
     return undefined;
 }
 
 function getColor(value: string): string | undefined {
     if (COLOR_MAP[value] !== undefined) return COLOR_MAP[value];
-    if (value.startsWith('[') && value.endsWith(']')) {
-        return value.slice(1, -1);
-    }
+    if (value.startsWith('[') && value.endsWith(']')) return value.slice(1, -1);
     return undefined;
 }
 
 function getPercentage(value: string): string | undefined {
     if (PERCENTAGE_SCALE[value] !== undefined) return PERCENTAGE_SCALE[value];
-    if (value.startsWith('[') && value.endsWith(']')) {
-        return value.slice(1, -1);
-    }
+    if (value.startsWith('[') && value.endsWith(']')) return value.slice(1, -1);
     return undefined;
 }
 
@@ -219,1391 +151,1166 @@ function getSize(value: string): string | undefined {
     if (pct !== undefined) return pct;
     const sp = getSpacing(value);
     if (sp !== undefined) return sp;
-    if (value.startsWith('[') && value.endsWith(']')) {
-        return value.slice(1, -1);
-    }
+    if (value.startsWith('[') && value.endsWith(']')) return value.slice(1, -1);
     return undefined;
 }
 
+function getArbitrary(value: string): string | undefined {
+    if (value.startsWith('[') && value.endsWith(']')) return value.slice(1, -1);
+    return undefined;
+}
+
+function multiProp(props: string, val: string): string {
+    return props.split(',').map(p => `${p}: ${val};`).join('\n');
+}
+
+function transformCSS(): string {
+    return 'transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));';
+}
+
+const BLEND_MODES: Record<string, string> = {
+    'normal': 'normal', 'multiply': 'multiply', 'screen': 'screen', 'overlay': 'overlay',
+    'darken': 'darken', 'lighten': 'lighten', 'color-dodge': 'color-dodge', 'color-burn': 'color-burn',
+    'hard-light': 'hard-light', 'soft-light': 'soft-light', 'difference': 'difference',
+    'exclusion': 'exclusion', 'hue': 'hue', 'saturation': 'saturation', 'color': 'color',
+    'luminosity': 'luminosity', 'plus-darker': 'plus-darker', 'plus-lighter': 'plus-lighter',
+};
+
+const BREAK_AFTER: Record<string, string> = {
+    'avoid': 'avoid', 'all': 'all', 'page': 'page', 'left': 'left',
+    'right': 'right', 'column': 'column',
+};
+
+type Handler = (parts: string[]) => string | undefined;
+
+function joinRest(parts: string[], start: number): string {
+    return parts.slice(start).join('-');
+}
+
+function resolveBlendMode(parts: string[], idx: number): string | undefined {
+    const key = parts[idx + 1] === 'color' && parts[idx + 2]
+        ? `color-${parts[idx + 2]}`
+        : parts[idx + 1] === 'hard' && parts[idx + 2] === 'light'
+            ? 'hard-light'
+            : parts[idx + 1] === 'soft' && parts[idx + 2] === 'light'
+                ? 'soft-light'
+                : parts[idx + 1] === 'plus' && parts[idx + 2] === 'darker'
+                    ? 'plus-darker'
+                    : parts[idx + 1] === 'plus' && parts[idx + 2] === 'lighter'
+                        ? 'plus-lighter'
+                        : parts[idx + 1];
+    return BLEND_MODES[key];
+}
+
+const handlers: Record<string, Handler> = {
+    block: () => 'display: block;',
+    hidden: () => 'display: none;',
+    contents: () => 'display: contents;',
+    relative: () => 'position: relative;',
+    absolute: () => 'position: absolute;',
+    fixed: () => 'position: fixed;',
+    sticky: () => 'position: sticky;',
+    static: () => 'position: static;',
+    visible: () => 'visibility: visible;',
+    invisible: () => 'visibility: hidden;',
+    collapse: () => 'visibility: collapse;',
+    isolate: () => 'isolation: isolate;',
+    antialiased: () => '-webkit-font-smoothing: antialiased;\n-moz-osx-font-smoothing: grayscale;',
+    underline: () => 'text-decoration-line: underline;',
+    overline: () => 'text-decoration-line: overline;',
+    uppercase: () => 'text-transform: uppercase;',
+    lowercase: () => 'text-transform: lowercase;',
+    capitalize: () => 'text-transform: capitalize;',
+    truncate: () => 'overflow: hidden;\ntext-overflow: ellipsis;\nwhite-space: nowrap;',
+
+    inline: (p) => {
+        if (p[1] === 'block') return 'display: inline-block;';
+        if (p[1] === 'flex') return 'display: inline-flex;';
+        if (p[1] === 'grid') return 'display: inline-grid;';
+        if (p[1] === 'table') return 'display: inline-table;';
+        return 'display: inline;';
+    },
+
+    flex: (p) => {
+        if (p[1] === undefined) return 'display: flex;';
+        if (p[1] === '1') return 'flex: 1 1 0%;';
+        if (p[1] === 'auto') return 'flex: 1 1 auto;';
+        if (p[1] === 'initial') return 'flex: 0 1 auto;';
+        if (p[1] === 'none') return 'flex: none;';
+        if (p[1] === 'wrap' && p[2] === 'reverse') return 'flex-wrap: wrap-reverse;';
+        if (p[1] === 'wrap') return 'flex-wrap: wrap;';
+        if (p[1] === 'nowrap') return 'flex-wrap: nowrap;';
+        if (p[1] === 'row' && p[2] === 'reverse') return 'flex-direction: row-reverse;';
+        if (p[1] === 'row') return 'flex-direction: row;';
+        if (p[1] === 'col' && p[2] === 'reverse') return 'flex-direction: column-reverse;';
+        if (p[1] === 'col') return 'flex-direction: column;';
+        if (p[1] === 'grow') return `flex-grow: ${p[2] === '0' ? '0' : '1'};`;
+        if (p[1] === 'shrink') return `flex-shrink: ${p[2] === '0' ? '0' : '1'};`;
+        if (p[1] === 'basis') { const v = getSize(joinRest(p, 2)); if (v) return `flex-basis: ${v};`; }
+        return undefined;
+    },
+
+    grid: (p) => {
+        if (p[1] === undefined) return 'display: grid;';
+        if (p[1] === 'cols') {
+            if (p[2] === 'none') return 'grid-template-columns: none;';
+            if (p[2] && !isNaN(Number(p[2]))) return `grid-template-columns: repeat(${p[2]}, minmax(0, 1fr));`;
+            const v = getArbitrary(joinRest(p, 2)); if (v) return `grid-template-columns: ${v};`;
+        }
+        if (p[1] === 'rows') {
+            if (p[2] === 'none') return 'grid-template-rows: none;';
+            if (p[2] && !isNaN(Number(p[2]))) return `grid-template-rows: repeat(${p[2]}, minmax(0, 1fr));`;
+            const v = getArbitrary(joinRest(p, 2)); if (v) return `grid-template-rows: ${v};`;
+        }
+        if (p[1] === 'flow') {
+            if (p[2] === 'row' && p[3] === 'dense') return 'grid-auto-flow: row dense;';
+            if (p[2] === 'row') return 'grid-auto-flow: row;';
+            if (p[2] === 'col' && p[3] === 'dense') return 'grid-auto-flow: column dense;';
+            if (p[2] === 'col') return 'grid-auto-flow: column;';
+            if (p[2] === 'dense') return 'grid-auto-flow: dense;';
+        }
+        if (p[1] === 'auto') {
+            if (p[2] === 'cols') { const v = getSize(joinRest(p, 3)); if (v) return `grid-auto-columns: ${v};`; }
+            if (p[2] === 'rows') { const v = getSize(joinRest(p, 3)); if (v) return `grid-auto-rows: ${v};`; }
+        }
+        return undefined;
+    },
+
+    table: (p) => {
+        if (p[1] === undefined) return 'display: table;';
+        const map: Record<string, string> = {
+            'caption': 'table-caption', 'cell': 'table-cell', 'footer': 'table-footer-group',
+            'header': 'table-header-group', 'row': 'table-row',
+        };
+        if (map[p[1]]) return `display: ${map[p[1]]};`;
+        if (p[1] === 'column') return `display: table-column${p[2] === 'group' ? '-group' : ''};`;
+        if (p[1] === 'row' && p[2] === 'group') return 'display: table-row-group;';
+        if (p[1] === 'auto') return `table-layout: ${p[2] || 'auto'};`;
+        if (p[1] === 'fixed') return 'table-layout: fixed;';
+        return undefined;
+    },
+
+    container: () => 'width: 100%;\nmax-width: ...; /* responsive container */',
+
+    columns: (p) => {
+        const SIZES: Record<string, string> = {
+            '3xs': '16rem', '2xs': '18rem', 'xs': '20rem', 'sm': '24rem', 'md': '28rem',
+            'lg': '32rem', 'xl': '36rem', '2xl': '42rem', '3xl': '48rem', '4xl': '56rem',
+            '5xl': '64rem', '6xl': '72rem', '7xl': '80rem',
+        };
+        if (p[1] === undefined) return undefined;
+        if (p[1] === 'auto') return 'columns: auto;';
+        if (SIZES[p[1]]) return `columns: ${SIZES[p[1]]};`;
+        if (!isNaN(Number(p[1]))) return `columns: ${p[1]};`;
+        return undefined;
+    },
+
+    top: (p) => { const v = getSize(joinRest(p, 1)); return v ? `top: ${v};` : p[1] === 'auto' ? 'top: auto;' : undefined; },
+    right: (p) => { const v = getSize(joinRest(p, 1)); return v ? `right: ${v};` : p[1] === 'auto' ? 'right: auto;' : undefined; },
+    bottom: (p) => { const v = getSize(joinRest(p, 1)); return v ? `bottom: ${v};` : p[1] === 'auto' ? 'bottom: auto;' : undefined; },
+    left: (p) => { const v = getSize(joinRest(p, 1)); return v ? `left: ${v};` : p[1] === 'auto' ? 'left: auto;' : undefined; },
+
+    inset: (p) => {
+        if (p[1] === 'x' || p[1] === 'y') {
+            const props = p[1] === 'x' ? 'left,right' : 'top,bottom';
+            if (p[2] === 'auto') return multiProp(props, 'auto');
+            if (p[2] === 'full') return multiProp(props, '100%');
+            const v = getSize(joinRest(p, 2)); if (v) return multiProp(props, v);
+        }
+        if (p[1] === 'auto') return multiProp('top,right,bottom,left', 'auto');
+        if (p[1] === 'full') return multiProp('top,right,bottom,left', '100%');
+        const v = getSize(joinRest(p, 1)); if (v) return multiProp('top,right,bottom,left', v);
+        return undefined;
+    },
+
+    z: (p) => {
+        if (p[1] !== undefined) {
+            if (Z_INDEX_MAP[p[1]] !== undefined) return `z-index: ${Z_INDEX_MAP[p[1]]};`;
+            if (!isNaN(Number(p[1]))) return `z-index: ${p[1]};`;
+            const v = getArbitrary(p[1]); if (v) return `z-index: ${v};`;
+        }
+        return undefined;
+    },
+
+    box: (p) => {
+        if (p[1] === 'border') return 'box-sizing: border-box;';
+        if (p[1] === 'content') return 'box-sizing: content-box;';
+        return undefined;
+    },
+
+    break: (p) => {
+        if (p[1] === 'after' && BREAK_AFTER[p[2]]) return `break-after: ${BREAK_AFTER[p[2]]};`;
+        if (p[1] === 'before') {
+            const v = BREAK_AFTER[p[2]] || (p[2] === 'auto' ? 'auto' : undefined);
+            if (v) return `break-before: ${v};`;
+        }
+        if (p[1] === 'inside') {
+            const map: Record<string, string> = { 'auto': 'auto', 'avoid': 'avoid', 'page': 'page', 'column': 'column' };
+            if (map[p[2]]) return `break-inside: ${map[p[2]]};`;
+        }
+        if (p[1] === 'normal') return 'overflow-wrap: normal;\nword-break: normal;';
+        if (p[1] === 'words') return 'overflow-wrap: break-word;';
+        if (p[1] === 'all') return 'word-break: break-all;';
+        if (p[1] === 'keep' && p[2] === 'all') return 'word-break: keep-all;';
+        return undefined;
+    },
+
+    float: (p) => {
+        const map: Record<string, string> = { 'right': 'right', 'left': 'left', 'none': 'none', 'start': 'inline-start', 'end': 'inline-end' };
+        return map[p[1]] ? `float: ${map[p[1]]};` : undefined;
+    },
+
+    clear: (p) => {
+        const map: Record<string, string> = { 'left': 'left', 'right': 'right', 'both': 'both', 'none': 'none', 'start': 'inline-start', 'end': 'inline-end' };
+        return map[p[1]] ? `clear: ${map[p[1]]};` : undefined;
+    },
+
+    object: (p) => {
+        if (p[1] === 'contain') return 'object-fit: contain;';
+        if (p[1] === 'cover') return 'object-fit: cover;';
+        if (p[1] === 'fill') return 'object-fit: fill;';
+        if (p[1] === 'none') return 'object-fit: none;';
+        if (p[1] === 'scale' && p[2] === 'down') return 'object-fit: scale-down;';
+        const posMap: Record<string, string> = { 'bottom': 'bottom', 'center': 'center', 'top': 'top', 'left': 'left', 'right': 'right' };
+        if (posMap[p[1]]) {
+            let pos = posMap[p[1]];
+            if ((p[1] === 'left' || p[1] === 'right') && p[2]) pos += ` ${p[2]}`;
+            return `object-position: ${pos};`;
+        }
+        return undefined;
+    },
+
+    overflow: (p) => {
+        const vals = ['auto', 'hidden', 'clip', 'visible', 'scroll'];
+        if (p[1] === 'x' && vals.includes(p[2])) return `overflow-x: ${p[2]};`;
+        if (p[1] === 'y' && vals.includes(p[2])) return `overflow-y: ${p[2]};`;
+        if (vals.includes(p[1])) return `overflow: ${p[1]};`;
+        return undefined;
+    },
+
+    overscroll: (p) => {
+        const vals = ['auto', 'contain', 'none'];
+        if (p[1] === 'x' && vals.includes(p[2])) return `overscroll-behavior-x: ${p[2]};`;
+        if (p[1] === 'y' && vals.includes(p[2])) return `overscroll-behavior-y: ${p[2]};`;
+        if (vals.includes(p[1])) return `overscroll-behavior: ${p[1]};`;
+        return undefined;
+    },
+
+    w: (p) => {
+        const map: Record<string, string> = { 'auto': 'auto', 'screen': '100vw', 'min': 'min-content', 'max': 'max-content', 'fit': 'fit-content' };
+        if (map[p[1]]) return `width: ${map[p[1]]};`;
+        const v = getSize(joinRest(p, 1)); if (v) return `width: ${v};`;
+        return undefined;
+    },
+
+    h: (p) => {
+        const map: Record<string, string> = { 'auto': 'auto', 'screen': '100vh', 'min': 'min-content', 'max': 'max-content', 'fit': 'fit-content' };
+        if (map[p[1]]) return `height: ${map[p[1]]};`;
+        const v = getSize(joinRest(p, 1)); if (v) return `height: ${v};`;
+        return undefined;
+    },
+
+    min: (p) => {
+        if (p[1] === 'w') {
+            const map: Record<string, string> = { 'full': '100%', 'min': 'min-content', 'max': 'max-content', 'fit': 'fit-content' };
+            if (map[p[2]]) return `min-width: ${map[p[2]]};`;
+            const v = getSize(joinRest(p, 2)); if (v) return `min-width: ${v};`;
+        }
+        if (p[1] === 'h') {
+            const map: Record<string, string> = { 'full': '100%', 'screen': '100vh', 'min': 'min-content', 'max': 'max-content', 'fit': 'fit-content' };
+            if (map[p[2]]) return `min-height: ${map[p[2]]};`;
+            const v = getSize(joinRest(p, 2)); if (v) return `min-height: ${v};`;
+        }
+        return undefined;
+    },
+
+    max: (p) => {
+        if (p[1] === 'w') {
+            const map: Record<string, string> = { 'none': 'none', 'full': '100%', 'min': 'min-content', 'max': 'max-content', 'fit': 'fit-content', 'prose': '65ch' };
+            if (map[p[2]]) return `max-width: ${map[p[2]]};`;
+            if (p[2] === 'screen') {
+                const bp: Record<string, string> = { 'sm': '640px', 'md': '768px', 'lg': '1024px', 'xl': '1280px', '2xl': '1536px' };
+                if (bp[p[3]]) return `max-width: ${bp[p[3]]};`;
+            }
+            const v = getSize(joinRest(p, 2)); if (v) return `max-width: ${v};`;
+        }
+        if (p[1] === 'h') {
+            const map: Record<string, string> = { 'none': 'none', 'full': '100%', 'screen': '100vh', 'min': 'min-content', 'max': 'max-content', 'fit': 'fit-content' };
+            if (map[p[2]]) return `max-height: ${map[p[2]]};`;
+            const v = getSize(joinRest(p, 2)); if (v) return `max-height: ${v};`;
+        }
+        return undefined;
+    },
+
+    aspect: (p) => {
+        if (p[1] === 'auto') return 'aspect-ratio: auto;';
+        if (p[1] === 'square') return 'aspect-ratio: 1 / 1;';
+        if (p[1] === 'video') return 'aspect-ratio: 16 / 9;';
+        const v = getArbitrary(p[1]); if (v) return `aspect-ratio: ${v};`;
+        return undefined;
+    },
+
+    p: (p) => { const v = getSpacing(joinRest(p, 1)); return v ? multiProp('padding', v) : undefined; },
+    px: (p) => { const v = getSpacing(joinRest(p, 1)); return v ? multiProp('padding-left,padding-right', v) : undefined; },
+    py: (p) => { const v = getSpacing(joinRest(p, 1)); return v ? multiProp('padding-top,padding-bottom', v) : undefined; },
+    pt: (p) => { const v = getSpacing(joinRest(p, 1)); return v ? `padding-top: ${v};` : undefined; },
+    pr: (p) => { const v = getSpacing(joinRest(p, 1)); return v ? `padding-right: ${v};` : undefined; },
+    pb: (p) => { const v = getSpacing(joinRest(p, 1)); return v ? `padding-bottom: ${v};` : undefined; },
+    pl: (p) => { const v = getSpacing(joinRest(p, 1)); return v ? `padding-left: ${v};` : undefined; },
+    ps: (p) => { const v = getSpacing(joinRest(p, 1)); return v ? `padding-inline-start: ${v};` : undefined; },
+    pe: (p) => { const v = getSpacing(joinRest(p, 1)); return v ? `padding-inline-end: ${v};` : undefined; },
+
+    m: (p) => {
+        if (p[1] === 'auto') return multiProp('margin', 'auto');
+        const v = getSpacing(joinRest(p, 1)); return v ? multiProp('margin', v) : undefined;
+    },
+    mx: (p) => {
+        if (p[1] === 'auto') return multiProp('margin-left,margin-right', 'auto');
+        const v = getSpacing(joinRest(p, 1)); return v ? multiProp('margin-left,margin-right', v) : undefined;
+    },
+    my: (p) => {
+        if (p[1] === 'auto') return multiProp('margin-top,margin-bottom', 'auto');
+        const v = getSpacing(joinRest(p, 1)); return v ? multiProp('margin-top,margin-bottom', v) : undefined;
+    },
+    mt: (p) => { if (p[1] === 'auto') return 'margin-top: auto;'; const v = getSpacing(joinRest(p, 1)); return v ? `margin-top: ${v};` : undefined; },
+    mr: (p) => { if (p[1] === 'auto') return 'margin-right: auto;'; const v = getSpacing(joinRest(p, 1)); return v ? `margin-right: ${v};` : undefined; },
+    mb: (p) => { if (p[1] === 'auto') return 'margin-bottom: auto;'; const v = getSpacing(joinRest(p, 1)); return v ? `margin-bottom: ${v};` : undefined; },
+    ml: (p) => { if (p[1] === 'auto') return 'margin-left: auto;'; const v = getSpacing(joinRest(p, 1)); return v ? `margin-left: ${v};` : undefined; },
+    ms: (p) => { if (p[1] === 'auto') return 'margin-inline-start: auto;'; const v = getSpacing(joinRest(p, 1)); return v ? `margin-inline-start: ${v};` : undefined; },
+    me: (p) => { if (p[1] === 'auto') return 'margin-inline-end: auto;'; const v = getSpacing(joinRest(p, 1)); return v ? `margin-inline-end: ${v};` : undefined; },
+
+    space: (p) => {
+        if (p[1] !== 'x' && p[1] !== 'y') return undefined;
+        const isX = p[1] === 'x';
+        const dir = isX ? 'margin-left' : 'margin-top';
+        const invDir = isX ? 'margin-right' : 'margin-bottom';
+        if (p[2] === 'reverse') return `--tw-space-${p[1]}-reverse: 1;`;
+        const v = getSpacing(joinRest(p, 2));
+        if (v) {
+            return `& > :not([hidden]) ~ :not([hidden]) {\n  --tw-space-${p[1]}-reverse: 0;\n  ${dir}: calc(${v} * calc(1 - var(--tw-space-${p[1]}-reverse)));\n  ${invDir}: calc(${v} * var(--tw-space-${p[1]}-reverse));\n}`;
+        }
+        return undefined;
+    },
+
+    gap: (p) => {
+        if (p[1] === 'x') { const v = getSpacing(joinRest(p, 2)); return v ? `column-gap: ${v};` : undefined; }
+        if (p[1] === 'y') { const v = getSpacing(joinRest(p, 2)); return v ? `row-gap: ${v};` : undefined; }
+        const v = getSpacing(joinRest(p, 1)); return v ? `gap: ${v};` : undefined;
+    },
+
+    justify: (p) => {
+        if (p[1] === 'items') {
+            const map: Record<string, string> = { 'start': 'start', 'end': 'end', 'center': 'center', 'stretch': 'stretch' };
+            return map[p[2]] ? `justify-items: ${map[p[2]]};` : undefined;
+        }
+        if (p[1] === 'self') {
+            const map: Record<string, string> = { 'auto': 'auto', 'start': 'start', 'end': 'end', 'center': 'center', 'stretch': 'stretch' };
+            return map[p[2]] ? `justify-self: ${map[p[2]]};` : undefined;
+        }
+        const map: Record<string, string> = {
+            'normal': 'normal', 'start': 'flex-start', 'end': 'flex-end', 'center': 'center',
+            'between': 'space-between', 'around': 'space-around', 'evenly': 'space-evenly', 'stretch': 'stretch',
+        };
+        return map[p[1]] ? `justify-content: ${map[p[1]]};` : undefined;
+    },
+
+    content: (p) => {
+        const map: Record<string, string> = {
+            'normal': 'normal', 'center': 'center', 'start': 'flex-start', 'end': 'flex-end',
+            'between': 'space-between', 'around': 'space-around', 'evenly': 'space-evenly',
+            'baseline': 'baseline', 'stretch': 'stretch',
+        };
+        return map[p[1]] ? `align-content: ${map[p[1]]};` : undefined;
+    },
+
+    items: (p) => {
+        const map: Record<string, string> = { 'start': 'flex-start', 'end': 'flex-end', 'center': 'center', 'baseline': 'baseline', 'stretch': 'stretch' };
+        return map[p[1]] ? `align-items: ${map[p[1]]};` : undefined;
+    },
+
+    self: (p) => {
+        const map: Record<string, string> = { 'auto': 'auto', 'start': 'flex-start', 'end': 'flex-end', 'center': 'center', 'baseline': 'baseline', 'stretch': 'stretch' };
+        return map[p[1]] ? `align-self: ${map[p[1]]};` : undefined;
+    },
+
+    place: (p) => {
+        if (p[1] === 'content') {
+            const map: Record<string, string> = { 'center': 'center', 'start': 'start', 'end': 'end', 'between': 'space-between', 'around': 'space-around', 'evenly': 'space-evenly', 'baseline': 'baseline', 'stretch': 'stretch' };
+            return map[p[2]] ? `place-content: ${map[p[2]]};` : undefined;
+        }
+        if (p[1] === 'items') {
+            const map: Record<string, string> = { 'start': 'start', 'end': 'end', 'center': 'center', 'baseline': 'baseline', 'stretch': 'stretch' };
+            return map[p[2]] ? `place-items: ${map[p[2]]};` : undefined;
+        }
+        if (p[1] === 'self') {
+            const map: Record<string, string> = { 'auto': 'auto', 'start': 'start', 'end': 'end', 'center': 'center', 'stretch': 'stretch' };
+            return map[p[2]] ? `place-self: ${map[p[2]]};` : undefined;
+        }
+        return undefined;
+    },
+
+    font: (p) => {
+        if (p[1] === 'sans') return 'font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";';
+        if (p[1] === 'serif') return 'font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;';
+        if (p[1] === 'mono') return 'font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;';
+        const fw = FONT_WEIGHT_MAP[p[1]];
+        return fw !== undefined ? `font-weight: ${fw};` : undefined;
+    },
+
+    text: (p) => {
+        const color = getColor(joinRest(p, 1));
+        if (color) return `color: ${color};`;
+        const fs = FONT_SIZE_MAP[p[1]];
+        if (fs) return Array.isArray(fs) ? `font-size: ${fs[0]};\nline-height: ${fs[1]};` : `font-size: ${fs};`;
+        if (p[1] === 'ellipsis') return 'text-overflow: ellipsis;';
+        if (p[1] === 'clip') return 'text-overflow: clip;';
+        return undefined;
+    },
+
+    tracking: (p) => { const v = LETTER_SPACING_MAP[p[1]]; return v ? `letter-spacing: ${v};` : undefined; },
+
+    leading: (p) => {
+        if (LINE_HEIGHT_MAP[p[1]]) return `line-height: ${LINE_HEIGHT_MAP[p[1]]};`;
+        if (p[1] && !isNaN(Number(p[1]))) return `line-height: ${p[1]};`;
+        const v = getArbitrary(p[1]); if (v) return `line-height: ${v};`;
+        return undefined;
+    },
+
+    line: (p) => {
+        if (p[1] === 'through') return 'text-decoration-line: line-through;';
+        return undefined;
+    },
+
+    no: (p) => {
+        if (p[1] === 'underline') return 'text-decoration-line: none;';
+        return undefined;
+    },
+
+    decoration: (p) => {
+        const styleMap: Record<string, string> = { 'solid': 'solid', 'double': 'double', 'dotted': 'dotted', 'dashed': 'dashed', 'wavy': 'wavy' };
+        if (styleMap[p[1]]) return `text-decoration-style: ${styleMap[p[1]]};`;
+        if (p[1] === 'auto') return 'text-decoration-thickness: auto;';
+        if (p[1] === 'from' && p[2] === 'font') return 'text-decoration-thickness: from-font;';
+        const thick = getSpacing(p[1]); if (thick) return `text-decoration-thickness: ${thick};`;
+        const color = getColor(joinRest(p, 1)); if (color) return `text-decoration-color: ${color};`;
+        return undefined;
+    },
+
+    whitespace: (p) => {
+        if (p[1] === 'pre' && p[2] === 'line') return 'white-space: pre-line;';
+        if (p[1] === 'pre' && p[2] === 'wrap') return 'white-space: pre-wrap;';
+        if (p[1] === 'break' && p[2] === 'spaces') return 'white-space: break-spaces;';
+        const map: Record<string, string> = { 'normal': 'normal', 'nowrap': 'nowrap', 'pre': 'pre' };
+        return map[p[1]] ? `white-space: ${map[p[1]]};` : undefined;
+    },
+
+    hyphens: (p) => {
+        const map: Record<string, string> = { 'none': 'none', 'manual': 'manual', 'auto': 'auto' };
+        return map[p[1]] ? `hyphens: ${map[p[1]]};` : undefined;
+    },
+
+    indent: (p) => { const v = getSpacing(joinRest(p, 1)); return v ? `text-indent: ${v};` : undefined; },
+
+    normal: (p) => {
+        if (p[1] === 'case') return 'text-transform: none;';
+        return undefined;
+    },
+
+    align: (p) => {
+        const map: Record<string, string> = {
+            'baseline': 'baseline', 'top': 'top', 'middle': 'middle', 'bottom': 'bottom',
+            'sub': 'sub', 'super': 'super',
+        };
+        if (map[p[1]]) return `vertical-align: ${map[p[1]]};`;
+        if (p[1] === 'text' && p[2] === 'top') return 'vertical-align: text-top;';
+        if (p[1] === 'text' && p[2] === 'bottom') return 'vertical-align: text-bottom;';
+        return undefined;
+    },
+
+    bg: (p) => {
+        const color = getColor(joinRest(p, 1));
+        if (color) return `background-color: ${color};`;
+        if (p[1] === 'fixed') return 'background-attachment: fixed;';
+        if (p[1] === 'local') return 'background-attachment: local;';
+        if (p[1] === 'scroll') return 'background-attachment: scroll;';
+        if (p[1] === 'clip') {
+            const map: Record<string, string> = { 'border': 'border-box', 'padding': 'padding-box', 'content': 'content-box', 'text': 'text' };
+            return map[p[2]] ? `background-clip: ${map[p[2]]};` : undefined;
+        }
+        if (p[1] === 'origin') {
+            const map: Record<string, string> = { 'border': 'border-box', 'padding': 'padding-box', 'content': 'content-box' };
+            return map[p[2]] ? `background-origin: ${map[p[2]]};` : undefined;
+        }
+        if (p[1] === 'position') { const v = joinRest(p, 2); return v ? `background-position: ${v};` : undefined; }
+        if (p[1] === 'repeat') {
+            if (p[2] === undefined) return 'background-repeat: repeat;';
+            if (p[2] === 'no') return 'background-repeat: no-repeat;';
+            if (p[2] === 'x') return 'background-repeat: repeat-x;';
+            if (p[2] === 'y') return 'background-repeat: repeat-y;';
+            if (p[2] === 'round') return 'background-repeat: round;';
+            if (p[2] === 'space') return 'background-repeat: space;';
+        }
+        if (p[1] === 'size') {
+            if (p[2] === 'auto') return 'background-size: auto;';
+            if (p[2] === 'cover') return 'background-size: cover;';
+            if (p[2] === 'contain') return 'background-size: contain;';
+        }
+        if (p[1] === 'center') return 'background-position: center;';
+        if (p[1] === 'top') return 'background-position: top;';
+        if (p[1] === 'bottom') return 'background-position: bottom;';
+        if (p[1] === 'left') return p[2] ? `background-position: left ${p[2]};` : 'background-position: left;';
+        if (p[1] === 'right') return p[2] ? `background-position: right ${p[2]};` : 'background-position: right;';
+        if (p[1] === 'none') return 'background-image: none;';
+        if (p[1] === 'gradient' && p[2] === 'to') {
+            const dirMap: Record<string, string> = {
+                't': 'to top', 'tr': 'to top right', 'r': 'to right', 'br': 'to bottom right',
+                'b': 'to bottom', 'bl': 'to bottom left', 'l': 'to left', 'tl': 'to top left',
+            };
+            const dir = dirMap[p[3]];
+            return dir ? `background-image: linear-gradient(${dir}, var(--tw-gradient-stops));` : undefined;
+        }
+        if (p[1] === 'blend') {
+            const mode = resolveBlendMode(p, 1);
+            return mode ? `background-blend-mode: ${mode};` : undefined;
+        }
+        return undefined;
+    },
+
+    from: (p) => { const c = getColor(joinRest(p, 1)); return c ? `--tw-gradient-from: ${c};\n--tw-gradient-to: ...;\n--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);` : undefined; },
+    to: (p) => { const c = getColor(joinRest(p, 1)); return c ? `--tw-gradient-to: ${c};` : undefined; },
+    via: (p) => { const c = getColor(joinRest(p, 1)); return c ? `--tw-gradient-stops: var(--tw-gradient-from), ${c}, var(--tw-gradient-to);` : undefined; },
+
+    rounded: (p) => {
+        const rest = joinRest(p, 1);
+        if (rest === '') return `border-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
+        const sideMap: Record<string, string[]> = {
+            's': ['border-start-start-radius', 'border-end-start-radius'],
+            'e': ['border-start-end-radius', 'border-end-end-radius'],
+            't': ['border-top-left-radius', 'border-top-right-radius'],
+            'r': ['border-top-right-radius', 'border-bottom-right-radius'],
+            'b': ['border-bottom-right-radius', 'border-bottom-left-radius'],
+            'l': ['border-top-left-radius', 'border-bottom-left-radius'],
+            'tl': ['border-top-left-radius'], 'tr': ['border-top-right-radius'],
+            'br': ['border-bottom-right-radius'], 'bl': ['border-bottom-left-radius'],
+            'ss': ['border-start-start-radius'], 'se': ['border-start-end-radius'],
+            'es': ['border-end-start-radius'], 'ee': ['border-end-end-radius'],
+        };
+        const exactSide = sideMap[rest];
+        if (exactSide) return exactSide.map(s => `${s}: ${BORDER_RADIUS_MAP['DEFAULT']};`).join('\n');
+        const val = BORDER_RADIUS_MAP[rest];
+        if (val) return `border-radius: ${val};`;
+        const parts = rest.split('-');
+        const side = parts[0];
+        const sizeKey = parts.slice(1).join('-') || parts[1];
+        const size = BORDER_RADIUS_MAP[sizeKey || ''];
+        if (size && sideMap[side]) return sideMap[side].map(s => `${s}: ${size};`).join('\n');
+        return undefined;
+    },
+
+    border: (p) => {
+        if (p[1] === undefined) return 'border-width: 1px;';
+        const color = getColor(joinRest(p, 1));
+        if (color) return `border-color: ${color};`;
+        const styleMap: Record<string, string> = { 'solid': 'solid', 'dashed': 'dashed', 'dotted': 'dotted', 'double': 'double', 'hidden': 'hidden', 'none': 'none' };
+        if (styleMap[p[1]]) return `border-style: ${styleMap[p[1]]};`;
+        if (p[1] === 'collapse') return 'border-collapse: collapse;';
+        if (p[1] === 'separate') return 'border-collapse: separate;';
+        if (p[1] === 'spacing') { const v = getSpacing(joinRest(p, 2)); return v ? `border-spacing: ${v} ${v};` : undefined; }
+        if (p[1] === 'x') {
+            if (p[2] === undefined) return 'border-left-width: 1px;\nborder-right-width: 1px;';
+            const v = getSpacing(joinRest(p, 2)); return v ? `border-left-width: ${v};\nborder-right-width: ${v};` : undefined;
+        }
+        if (p[1] === 'y') {
+            if (p[2] === undefined) return 'border-top-width: 1px;\nborder-bottom-width: 1px;';
+            const v = getSpacing(joinRest(p, 2)); return v ? `border-top-width: ${v};\nborder-bottom-width: ${v};` : undefined;
+        }
+        const sideProps: Record<string, string> = { 's': 'border-inline-start-width', 'e': 'border-inline-end-width', 't': 'border-top-width', 'r': 'border-right-width', 'b': 'border-bottom-width', 'l': 'border-left-width' };
+        if (sideProps[p[1]]) {
+            if (p[2] === undefined) return `${sideProps[p[1]]}: 1px;`;
+            const v = getSpacing(joinRest(p, 2)); return v ? `${sideProps[p[1]]}: ${v};` : undefined;
+        }
+        if (!isNaN(Number(p[1]))) return `border-width: ${p[1]}px;`;
+        const sp = getSpacing(p[1]); return sp ? `border-width: ${sp};` : undefined;
+    },
+
+    divide: (p) => {
+        const renderChild = (prop: string, val: string) => `& > :not([hidden]) ~ :not([hidden]) { ${prop}: ${val}; }`;
+        if (p[1] === 'x') {
+            if (p[2] === undefined) return renderChild('border-right-width', 'calc(1px * var(--tw-divide-x-reverse))') + '\n' + renderChild('border-left-width', 'calc(1px * calc(1 - var(--tw-divide-x-reverse))))');
+            if (p[2] === 'reverse') return '--tw-divide-x-reverse: 1;';
+            const v = getSpacing(joinRest(p, 2));
+            if (v) return `& > :not([hidden]) ~ :not([hidden]) {\n  --tw-divide-x-reverse: 0;\n  border-right-width: calc(${v} * var(--tw-divide-x-reverse));\n  border-left-width: calc(${v} * calc(1 - var(--tw-divide-x-reverse)));\n}`;
+        }
+        if (p[1] === 'y') {
+            if (p[2] === undefined) return `& > :not([hidden]) ~ :not([hidden]) {\n  --tw-divide-y-reverse: 0;\n  border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));\n  border-bottom-width: calc(1px * var(--tw-divide-y-reverse));\n}`;
+            if (p[2] === 'reverse') return '--tw-divide-y-reverse: 1;';
+            const v = getSpacing(joinRest(p, 2));
+            if (v) return `& > :not([hidden]) ~ :not([hidden]) {\n  --tw-divide-y-reverse: 0;\n  border-top-width: calc(${v} * calc(1 - var(--tw-divide-y-reverse)));\n  border-bottom-width: calc(${v} * var(--tw-divide-y-reverse));\n}`;
+        }
+        if (p[1] === 'solid') return renderChild('border-style', 'solid');
+        if (p[1] === 'dashed') return renderChild('border-style', 'dashed');
+        if (p[1] === 'dotted') return renderChild('border-style', 'dotted');
+        if (p[1] === 'double') return renderChild('border-style', 'double');
+        if (p[1] === 'none') return renderChild('border-style', 'none');
+        const color = getColor(joinRest(p, 1));
+        if (color) return renderChild('border-color', color);
+        return undefined;
+    },
+
+    outline: (p) => {
+        if (p[1] === undefined) return 'outline-style: solid;';
+        if (p[1] === 'none') return 'outline: 2px solid transparent;\noutline-offset: 2px;';
+        const styleMap: Record<string, string> = { 'dashed': 'dashed', 'dotted': 'dotted', 'double': 'double', 'hidden': 'hidden' };
+        if (styleMap[p[1]]) return `outline-style: ${styleMap[p[1]]};`;
+        if (p[1] === 'offset') {
+            if (p[2] === undefined) return 'outline-offset: 2px;';
+            const v = getSpacing(joinRest(p, 2)); if (v) return `outline-offset: ${v};`;
+            const c = getColor(p[2]); if (c) return `outline-color: ${c};`;
+        }
+        const v = getSpacing(joinRest(p, 1)); if (v) return `outline-width: ${v};`;
+        const c = getColor(joinRest(p, 1)); if (c) return `outline-color: ${c};`;
+        return undefined;
+    },
+
+    ring: (p) => {
+        if (p[1] === undefined) return `--tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);\n--tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);\nbox-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);`;
+        if (p[1] === 'inset') return '--tw-ring-inset: inset;';
+        if (p[1] === 'offset') {
+            if (p[2] === undefined) return '--tw-ring-offset-width: 2px;';
+            const v = getSpacing(joinRest(p, 2)); if (v) return `--tw-ring-offset-width: ${v};`;
+            const c = getColor(p[2]); if (c) return `--tw-ring-offset-color: ${c};`;
+        }
+        const v = getSpacing(joinRest(p, 1)); if (v) return `--tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(${v} + var(--tw-ring-offset-width)) var(--tw-ring-color);`;
+        const c = getColor(joinRest(p, 1)); if (c) return `--tw-ring-color: ${c};`;
+        return undefined;
+    },
+
+    shadow: (p) => {
+        if (p[1] === undefined || p[1] === 'DEFAULT') return 'box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);';
+        const map: Record<string, string> = {
+            'sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+            'md': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+            'lg': '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+            'xl': '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
+            '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.25)',
+            'inner': 'inset 0 2px 4px 0 rgb(0 0 0 / 0.05)',
+            'none': '0 0 #0000',
+        };
+        if (map[p[1]]) return `box-shadow: ${map[p[1]]};`;
+        const c = getColor(joinRest(p, 1)); return c ? `--tw-shadow-color: ${c};` : undefined;
+    },
+
+    opacity: (p) => {
+        if (p[1] !== undefined && !isNaN(Number(p[1]))) {
+            const num = parseInt(p[1], 10);
+            if (num >= 0 && num <= 100) return `opacity: ${num / 100};`;
+        }
+        const v = getArbitrary(p[1]); return v ? `opacity: ${v};` : undefined;
+    },
+
+    mix: (p) => {
+        if (p[1] !== 'blend') return undefined;
+        const mode = resolveBlendMode(p, 1);
+        return mode ? `mix-blend-mode: ${mode};` : undefined;
+    },
+
+    transform: (p) => {
+        if (p[1] === undefined || p[1] === 'cpu') return transformCSS();
+        if (p[1] === 'gpu') return 'transform: translate3d(var(--tw-translate-x), var(--tw-translate-y), 0) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));';
+        if (p[1] === 'none') return 'transform: none;';
+        return undefined;
+    },
+
+    origin: (p) => {
+        const map: Record<string, string> = {
+            'center': 'center', 'top': 'top', 'top-right': 'top right', 'right': 'right',
+            'bottom-right': 'bottom right', 'bottom': 'bottom', 'bottom-left': 'bottom left',
+            'left': 'left', 'top-left': 'top left',
+        };
+        const key = p[2] ? `${p[1]}-${p[2]}` : p[1];
+        return map[key] ? `transform-origin: ${map[key]};` : undefined;
+    },
+
+    translate: (p) => {
+        if (p[1] === 'x') {
+            if (p[2] === 'full') return `--tw-translate-x: 100%;\n${transformCSS()}`;
+            const v = getSize(joinRest(p, 2)); return v ? `--tw-translate-x: ${v};\n${transformCSS()}` : undefined;
+        }
+        if (p[1] === 'y') {
+            if (p[2] === 'full') return `--tw-translate-y: 100%;\n${transformCSS()}`;
+            const v = getSize(joinRest(p, 2)); return v ? `--tw-translate-y: ${v};\n${transformCSS()}` : undefined;
+        }
+        return undefined;
+    },
+
+    rotate: (p) => {
+        const val = joinRest(p, 1);
+        if (!isNaN(Number(val))) return `--tw-rotate: ${val}deg;\n${transformCSS()}`;
+        const v = getArbitrary(val); return v ? `--tw-rotate: ${v};\n${transformCSS()}` : undefined;
+    },
+
+    skew: (p) => {
+        if (p[1] === 'x') {
+            const val = joinRest(p, 2);
+            if (!isNaN(Number(val))) return `--tw-skew-x: ${val}deg;\n${transformCSS()}`;
+            const v = getArbitrary(val); return v ? `--tw-skew-x: ${v};\n${transformCSS()}` : undefined;
+        }
+        if (p[1] === 'y') {
+            const val = joinRest(p, 2);
+            if (!isNaN(Number(val))) return `--tw-skew-y: ${val}deg;\n${transformCSS()}`;
+            const v = getArbitrary(val); return v ? `--tw-skew-y: ${v};\n${transformCSS()}` : undefined;
+        }
+        return undefined;
+    },
+
+    scale: (p) => {
+        if (p[1] === 'x') {
+            if (!isNaN(Number(p[2]))) return `--tw-scale-x: ${Number(p[2]) / 100};\n${transformCSS()}`;
+            const v = getArbitrary(p[2]); return v ? `--tw-scale-x: ${v};\n${transformCSS()}` : undefined;
+        }
+        if (p[1] === 'y') {
+            if (!isNaN(Number(p[2]))) return `--tw-scale-y: ${Number(p[2]) / 100};\n${transformCSS()}`;
+            const v = getArbitrary(p[2]); return v ? `--tw-scale-y: ${v};\n${transformCSS()}` : undefined;
+        }
+        const val = p[1] || '100';
+        if (!isNaN(Number(val))) {
+            const num = Number(val) / 100;
+            return `--tw-scale-x: ${num};\n--tw-scale-y: ${num};\n${transformCSS()}`;
+        }
+        return undefined;
+    },
+
+    transition: (p) => {
+        const base = 'transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);\ntransition-duration: 150ms;';
+        const map: Record<string, string> = {
+            'all': 'all', 'none': 'none',
+            'colors': 'color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter',
+            'opacity': 'opacity', 'shadow': 'box-shadow', 'transform': 'transform',
+        };
+        if (p[1] === undefined || p[1] === 'all') return `transition-property: all;\n${base}`;
+        const prop = map[p[1]];
+        return prop ? `transition-property: ${prop};\n${base}` : undefined;
+    },
+
+    duration: (p) => {
+        if (p[1] !== undefined && !isNaN(Number(p[1]))) return `transition-duration: ${p[1]}ms;`;
+        const v = getArbitrary(p[1]); return v ? `transition-duration: ${v};` : undefined;
+    },
+
+    ease: (p) => {
+        const map: Record<string, string> = {
+            'linear': 'linear', 'in': 'cubic-bezier(0.4, 0, 1, 1)',
+            'out': 'cubic-bezier(0, 0, 0.2, 1)', 'in-out': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        };
+        const key = p[2] ? `${p[1]}-${p[2]}` : p[1];
+        return map[key] ? `transition-timing-function: ${map[key]};` : undefined;
+    },
+
+    delay: (p) => {
+        if (p[1] !== undefined && !isNaN(Number(p[1]))) return `transition-delay: ${p[1]}ms;`;
+        const v = getArbitrary(p[1]); return v ? `transition-delay: ${v};` : undefined;
+    },
+
+    animate: (p) => {
+        const map: Record<string, string> = {
+            'none': 'none', 'spin': 'spin 1s linear infinite',
+            'ping': 'ping 1s cubic-bezier(0, 0, 0.2, 1) infinite',
+            'pulse': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'bounce': 'bounce 1s infinite',
+        };
+        return map[p[1]] ? `animation: ${map[p[1]]};` : undefined;
+    },
+
+    blur: (p) => {
+        const map: Record<string, string> = {
+            'sm': 'blur(4px)', 'DEFAULT': 'blur(8px)', 'md': 'blur(12px)',
+            'lg': 'blur(16px)', 'xl': 'blur(24px)', '2xl': 'blur(40px)',
+            '3xl': 'blur(64px)', 'none': 'none',
+        };
+        if (p[1] === undefined) return 'filter: blur(8px);';
+        if (map[p[1]]) return `filter: ${map[p[1]]};`;
+        const v = getArbitrary(p[1]); return v ? `filter: blur(${v});` : undefined;
+    },
+
+    brightness: (p) => {
+        if (p[1] !== undefined && !isNaN(Number(p[1]))) return `filter: brightness(${Number(p[1]) / 100});`;
+        const v = getArbitrary(p[1]); return v ? `filter: brightness(${v});` : undefined;
+    },
+
+    contrast: (p) => {
+        if (p[1] !== undefined && !isNaN(Number(p[1]))) return `filter: contrast(${Number(p[1]) / 100});`;
+        const v = getArbitrary(p[1]); return v ? `filter: contrast(${v});` : undefined;
+    },
+
+    drop: (p) => {
+        if (p[1] !== 'shadow') return undefined;
+        const map: Record<string, string> = {
+            'sm': 'drop-shadow(0 1px 1px rgb(0 0 0 / 0.05))',
+            'DEFAULT': 'drop-shadow(0 1px 2px rgb(0 0 0 / 0.1))',
+            'md': 'drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06))',
+            'lg': 'drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1))',
+            'xl': 'drop-shadow(0 20px 13px rgb(0 0 0 / 0.03)) drop-shadow(0 8px 5px rgb(0 0 0 / 0.08))',
+            '2xl': 'drop-shadow(0 25px 25px rgb(0 0 0 / 0.15))',
+            'none': 'drop-shadow(0 0 #0000)',
+        };
+        if (p[2] === undefined) return `filter: ${map['DEFAULT']};`;
+        return map[p[2]] ? `filter: ${map[p[2]]};` : undefined;
+    },
+
+    grayscale: (p) => {
+        if (p[1] === undefined || p[1] === '0') return 'filter: grayscale(0);';
+        if (p[1] === '') return 'filter: grayscale(1);';
+        if (!isNaN(Number(p[1]))) return `filter: grayscale(${Number(p[1]) / 100});`;
+        return undefined;
+    },
+
+    hue: (p) => {
+        if (p[1] !== 'rotate') return undefined;
+        if (p[2] !== undefined && !isNaN(Number(p[2]))) return `filter: hue-rotate(${p[2]}deg);`;
+        const v = getArbitrary(p[2]); return v ? `filter: hue-rotate(${v});` : undefined;
+    },
+
+    invert: (p) => {
+        if (p[1] === undefined || p[1] === '0') return 'filter: invert(0);';
+        if (p[1] === '') return 'filter: invert(1);';
+        if (!isNaN(Number(p[1]))) return `filter: invert(${Number(p[1]) / 100});`;
+        return undefined;
+    },
+
+    saturate: (p) => {
+        if (p[1] !== undefined && !isNaN(Number(p[1]))) return `filter: saturate(${Number(p[1]) / 100});`;
+        const v = getArbitrary(p[1]); return v ? `filter: saturate(${v});` : undefined;
+    },
+
+    sepia: (p) => {
+        if (p[1] === undefined || p[1] === '0') return 'filter: sepia(0);';
+        if (p[1] === '') return 'filter: sepia(1);';
+        if (!isNaN(Number(p[1]))) return `filter: sepia(${Number(p[1]) / 100});`;
+        return undefined;
+    },
+
+    backdrop: (p) => {
+        const prefix = 'backdrop-filter';
+        if (p[1] === 'blur') {
+            const map: Record<string, string> = {
+                'sm': 'blur(4px)', 'DEFAULT': 'blur(8px)', 'md': 'blur(12px)',
+                'lg': 'blur(16px)', 'xl': 'blur(24px)', '2xl': 'blur(40px)',
+                '3xl': 'blur(64px)', 'none': 'none',
+            };
+            if (p[2] === undefined) return `${prefix}: blur(8px);`;
+            if (map[p[2]]) return `${prefix}: ${map[p[2]]};`;
+            const v = getArbitrary(p[2]); return v ? `${prefix}: blur(${v});` : undefined;
+        }
+        if (p[1] === 'brightness') {
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `${prefix}: brightness(${Number(p[2]) / 100});`;
+            const v = getArbitrary(p[2]); return v ? `${prefix}: brightness(${v});` : undefined;
+        }
+        if (p[1] === 'contrast') {
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `${prefix}: contrast(${Number(p[2]) / 100});`;
+            const v = getArbitrary(p[2]); return v ? `${prefix}: contrast(${v});` : undefined;
+        }
+        if (p[1] === 'grayscale') {
+            if (p[2] === undefined || p[2] === '0') return `${prefix}: grayscale(0);`;
+            if (p[2] === '') return `${prefix}: grayscale(1);`;
+            if (!isNaN(Number(p[2]))) return `${prefix}: grayscale(${Number(p[2]) / 100});`;
+        }
+        if (p[1] === 'hue' && p[2] === 'rotate') {
+            if (p[3] !== undefined && !isNaN(Number(p[3]))) return `${prefix}: hue-rotate(${p[3]}deg);`;
+            const v = getArbitrary(p[3]); return v ? `${prefix}: hue-rotate(${v});` : undefined;
+        }
+        if (p[1] === 'invert') {
+            if (p[2] === undefined || p[2] === '0') return `${prefix}: invert(0);`;
+            if (p[2] === '') return `${prefix}: invert(1);`;
+            if (!isNaN(Number(p[2]))) return `${prefix}: invert(${Number(p[2]) / 100});`;
+        }
+        if (p[1] === 'opacity') {
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `${prefix}: opacity(${Number(p[2]) / 100});`;
+            const v = getArbitrary(p[2]); return v ? `${prefix}: opacity(${v});` : undefined;
+        }
+        if (p[1] === 'saturate') {
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `${prefix}: saturate(${Number(p[2]) / 100});`;
+            const v = getArbitrary(p[2]); return v ? `${prefix}: saturate(${v});` : undefined;
+        }
+        if (p[1] === 'sepia') {
+            if (p[2] === undefined || p[2] === '0') return `${prefix}: sepia(0);`;
+            if (p[2] === '') return `${prefix}: sepia(1);`;
+            if (!isNaN(Number(p[2]))) return `${prefix}: sepia(${Number(p[2]) / 100});`;
+        }
+        return undefined;
+    },
+
+    cursor: (p) => {
+        const map: Record<string, string> = {
+            'auto': 'auto', 'default': 'default', 'pointer': 'pointer', 'wait': 'wait',
+            'text': 'text', 'move': 'move', 'help': 'help', 'none': 'none',
+            'progress': 'progress', 'cell': 'cell', 'crosshair': 'crosshair',
+            'alias': 'alias', 'copy': 'copy', 'grab': 'grab', 'grabbing': 'grabbing',
+        };
+        const compound: Record<string, string> = {
+            'not-allowed': 'not-allowed', 'context-menu': 'context-menu',
+            'vertical-text': 'vertical-text', 'no-drop': 'no-drop',
+            'all-scroll': 'all-scroll', 'col-resize': 'col-resize', 'row-resize': 'row-resize',
+            'nwse-resize': 'nwse-resize', 'nesw-resize': 'nesw-resize', 'ew-resize': 'ew-resize',
+            'ns-resize': 'ns-resize', 'ne-resize': 'ne-resize', 'nw-resize': 'nw-resize',
+            'se-resize': 'se-resize', 'sw-resize': 'sw-resize', 'zoom-in': 'zoom-in', 'zoom-out': 'zoom-out',
+        };
+        if (map[p[1]]) return `cursor: ${map[p[1]]};`;
+        const key = p[2] ? `${p[1]}-${p[2]}` : p[1];
+        return compound[key] ? `cursor: ${compound[key]};` : undefined;
+    },
+
+    pointer: (p) => {
+        if (p[1] !== 'events') return undefined;
+        if (p[2] === 'auto') return 'pointer-events: auto;';
+        if (p[2] === 'none') return 'pointer-events: none;';
+        return undefined;
+    },
+
+    resize: (p) => {
+        const map: Record<string, string> = { 'none': 'none', 'y': 'vertical', 'x': 'horizontal' };
+        if (p[1] === undefined) return 'resize: both;';
+        return map[p[1]] ? `resize: ${map[p[1]]};` : undefined;
+    },
+
+    select: (p) => {
+        const map: Record<string, string> = { 'none': 'none', 'text': 'text', 'all': 'all', 'auto': 'auto' };
+        return map[p[1]] ? `user-select: ${map[p[1]]};` : undefined;
+    },
+
+    touch: (p) => {
+        if (p[1] !== 'action') return undefined;
+        const map: Record<string, string> = { 'auto': 'auto', 'none': 'none', 'manipulation': 'manipulation' };
+        if (map[p[2]]) return `touch-action: ${map[p[2]]};`;
+        if (p[2] === 'pan') {
+            const dir = p[3]; if (dir && ['x', 'left', 'right', 'y', 'up', 'down'].includes(dir)) return `touch-action: pan-${dir};`;
+        }
+        if (p[2] === 'pinch' && p[3] === 'zoom') return 'touch-action: pinch-zoom;';
+        return undefined;
+    },
+
+    scroll: (p) => {
+        if (p[1] === 'behavior') {
+            if (p[2] === 'auto') return 'scroll-behavior: auto;';
+            if (p[2] === 'smooth') return 'scroll-behavior: smooth;';
+        }
+        const SM: Record<string, string> = {
+            'scroll-m': 'scroll-margin', 'scroll-mx': 'scroll-margin-left,scroll-margin-right',
+            'scroll-my': 'scroll-margin-top,scroll-margin-bottom', 'scroll-mt': 'scroll-margin-top',
+            'scroll-mr': 'scroll-margin-right', 'scroll-mb': 'scroll-margin-bottom',
+            'scroll-ml': 'scroll-margin-left', 'scroll-ms': 'scroll-margin-inline-start',
+            'scroll-me': 'scroll-margin-inline-end',
+            'scroll-p': 'scroll-padding', 'scroll-px': 'scroll-padding-left,scroll-padding-right',
+            'scroll-py': 'scroll-padding-top,scroll-padding-bottom', 'scroll-pt': 'scroll-padding-top',
+            'scroll-pr': 'scroll-padding-right', 'scroll-pb': 'scroll-padding-bottom',
+            'scroll-pl': 'scroll-padding-left', 'scroll-ps': 'scroll-padding-inline-start',
+            'scroll-pe': 'scroll-padding-inline-end',
+        };
+        if (SM[p[0]]) {
+            const v = getSpacing(joinRest(p, 1)); if (v) return multiProp(SM[p[0]], v);
+        }
+        return undefined;
+    },
+
+    snap: (p) => {
+        if (p[1] === 'align') {
+            const map: Record<string, string> = { 'none': 'none', 'start': 'start', 'end': 'end', 'center': 'center' };
+            return map[p[2]] ? `scroll-snap-align: ${map[p[2]]};` : undefined;
+        }
+        if (p[1] === 'start') {
+            if (p[2] === 'normal') return 'scroll-snap-type: x mandatory;';
+            if (p[2] === 'always') return 'scroll-snap-type: x proximity;';
+        }
+        if (p[1] === 'stop') {
+            const map: Record<string, string> = { 'normal': 'normal', 'always': 'always' };
+            return map[p[2]] ? `scroll-snap-stop: ${map[p[2]]};` : undefined;
+        }
+        return undefined;
+    },
+
+    list: (p) => {
+        if (p[1] === 'none') return 'list-style-type: none;';
+        if (p[1] === 'disc') return 'list-style-type: disc;';
+        if (p[1] === 'decimal') return 'list-style-type: decimal;';
+        if (p[1] === 'image' && p[2] === 'none') return 'list-style-image: none;';
+        if (p[1] === 'inside') return 'list-style-position: inside;';
+        if (p[1] === 'outside') return 'list-style-position: outside;';
+        if (p[1] === 'item') return 'display: list-item;';
+        return undefined;
+    },
+
+    fill: (p) => {
+        if (p[1] === 'none') return 'fill: none;';
+        if (p[1] === 'current') return 'fill: currentColor;';
+        if (p[1] === 'opacity') {
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `fill-opacity: ${Number(p[2]) / 100};`;
+            return undefined;
+        }
+        const c = getColor(joinRest(p, 1)); return c ? `fill: ${c};` : undefined;
+    },
+
+    stroke: (p) => {
+        if (p[1] === 'none') return 'stroke: none;';
+        if (p[1] === 'current') return 'stroke: currentColor;';
+        if (p[1] === 'dash') {
+            if (p[2] === undefined) return 'stroke-dasharray: 1 3;';
+            if (!isNaN(Number(p[2]))) return `stroke-dasharray: ${p[2]} ${Number(p[2]) * 2};`;
+        }
+        if (p[1] === 'linecap') {
+            const map: Record<string, string> = { 'butt': 'butt', 'round': 'round', 'square': 'square' };
+            return map[p[2]] ? `stroke-linecap: ${map[p[2]]};` : undefined;
+        }
+        if (p[1] === 'linejoin') {
+            const map: Record<string, string> = { 'miter': 'miter', 'round': 'round', 'bevel': 'bevel' };
+            return map[p[2]] ? `stroke-linejoin: ${map[p[2]]};` : undefined;
+        }
+        if (p[1] === 'opacity') {
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `stroke-opacity: ${Number(p[2]) / 100};`;
+            return undefined;
+        }
+        if (p[1] === 'offset') {
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `stroke-dashoffset: ${p[2]};`;
+            return undefined;
+        }
+        if (!isNaN(Number(p[1]))) return `stroke-width: ${p[1]};`;
+        const c = getColor(joinRest(p, 1)); return c ? `stroke: ${c};` : undefined;
+    },
+
+    order: (p) => {
+        if (p[1] === 'first') return 'order: -9999;';
+        if (p[1] === 'last') return 'order: 9999;';
+        if (p[1] === 'none') return 'order: 0;';
+        if (p[1] !== undefined && !isNaN(Number(p[1]))) return `order: ${p[1]};`;
+        const v = getArbitrary(p[1]); return v ? `order: ${v};` : undefined;
+    },
+
+    col: (p) => {
+        if (p[1] === 'auto') return 'grid-column: auto;';
+        if (p[1] === 'span') {
+            if (p[2] === 'full') return 'grid-column: 1 / -1;';
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `grid-column: span ${p[2]} / span ${p[2]};`;
+        }
+        if (p[1] === 'start') {
+            if (p[2] === 'auto') return 'grid-column-start: auto;';
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `grid-column-start: ${p[2]};`;
+        }
+        if (p[1] === 'end') {
+            if (p[2] === 'auto') return 'grid-column-end: auto;';
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `grid-column-end: ${p[2]};`;
+        }
+        return undefined;
+    },
+
+    row: (p) => {
+        if (p[1] === 'auto') return 'grid-row: auto;';
+        if (p[1] === 'span') {
+            if (p[2] === 'full') return 'grid-row: 1 / -1;';
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `grid-row: span ${p[2]} / span ${p[2]};`;
+        }
+        if (p[1] === 'start') {
+            if (p[2] === 'auto') return 'grid-row-start: auto;';
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `grid-row-start: ${p[2]};`;
+        }
+        if (p[1] === 'end') {
+            if (p[2] === 'auto') return 'grid-row-end: auto;';
+            if (p[2] !== undefined && !isNaN(Number(p[2]))) return `grid-row-end: ${p[2]};`;
+        }
+        return undefined;
+    },
+
+    isolation: (p) => {
+        if (p[1] === 'auto') return 'isolation: auto;';
+        return undefined;
+    },
+
+    accent: (p) => {
+        if (p[1] === 'auto') return 'accent-color: auto;';
+        const c = getColor(joinRest(p, 1)); return c ? `accent-color: ${c};` : undefined;
+    },
+
+    appearance: (p) => {
+        if (p[1] === 'none') return 'appearance: none;';
+        if (p[1] === 'auto') return 'appearance: auto;';
+        return undefined;
+    },
+
+    caret: (p) => {
+        if (p[1] === 'auto') return 'caret-color: auto;';
+        const c = getColor(joinRest(p, 1)); return c ? `caret-color: ${c};` : undefined;
+    },
+
+    caption: (p) => {
+        if (p[1] === 'top') return 'caption-side: top;';
+        if (p[1] === 'bottom') return 'caption-side: bottom;';
+        return undefined;
+    },
+
+    empty: (p) => {
+        if (p[1] !== 'cells') return undefined;
+        if (p[2] === 'show') return 'empty-cells: show;';
+        if (p[2] === 'hide') return 'empty-cells: hide;';
+        return undefined;
+    },
+
+    flow: (p) => {
+        if (p[1] === 'root') return 'display: flow-root;';
+        return undefined;
+    },
+
+    print: (p) => {
+        if (p[1] === 'visible') return 'print-color-adjust: economy;';
+        if (p[1] === 'exact') return 'print-color-adjust: exact;';
+        return undefined;
+    },
+
+    'not': (p) => {
+        if (p[1] === 'sr' && p[2] === 'only') return 'position: static;\nwidth: auto;\nheight: auto;\npadding: 0;\nmargin: 0;\noverflow: visible;\nclip: auto;\nwhite-space: normal;';
+        if (p[1] === 'allowed') return undefined;
+        return undefined;
+    },
+
+    sr: (p) => {
+        if (p[1] === 'only') return 'position: absolute;\nwidth: 1px;\nheight: 1px;\npadding: 0;\nmargin: -1px;\noverflow: hidden;\nclip: rect(0, 0, 0, 0);\nwhite-space: nowrap;\nborder-width: 0;';
+        return undefined;
+    },
+
+    'subpixel': (p) => {
+        if (p[1] === 'antialiased') return '-webkit-font-smoothing: auto;\n-moz-osx-font-smoothing: auto;';
+        return undefined;
+    },
+};
+
+const SCROLL_MARGIN_PROPS: Record<string, string> = {
+    'scroll-m': 'scroll-margin', 'scroll-mx': 'scroll-margin-left,scroll-margin-right',
+    'scroll-my': 'scroll-margin-top,scroll-margin-bottom', 'scroll-mt': 'scroll-margin-top',
+    'scroll-mr': 'scroll-margin-right', 'scroll-mb': 'scroll-margin-bottom',
+    'scroll-ml': 'scroll-margin-left', 'scroll-ms': 'scroll-margin-inline-start',
+    'scroll-me': 'scroll-margin-inline-end',
+};
+const SCROLL_PADDING_PROPS: Record<string, string> = {
+    'scroll-p': 'scroll-padding', 'scroll-px': 'scroll-padding-left,scroll-padding-right',
+    'scroll-py': 'scroll-padding-top,scroll-padding-bottom', 'scroll-pt': 'scroll-padding-top',
+    'scroll-pr': 'scroll-padding-right', 'scroll-pb': 'scroll-padding-bottom',
+    'scroll-pl': 'scroll-padding-left', 'scroll-ps': 'scroll-padding-inline-start',
+    'scroll-pe': 'scroll-padding-inline-end',
+};
+
 export function decodeTailwindClass(cls: string): string | undefined {
+    if (!cls) return undefined;
     const parts = cls.split('-');
     const first = parts[0];
 
-    // Layout
-    if (first === 'block') return 'display: block;';
-    if (first === 'inline') {
-        if (parts[1] === 'block') return 'display: inline-block;';
-        if (parts[1] === 'flex') return 'display: inline-flex;';
-        if (parts[1] === 'grid') return 'display: inline-grid;';
-        if (parts[1] === 'table') return 'display: inline-table;';
-        return 'display: inline;';
-    }
-    if (first === 'flex') {
-        if (parts[1] === undefined) return 'display: flex;';
-        // flex-1, flex-auto, flex-initial, flex-none
-        if (parts[1] === '1') return 'flex: 1 1 0%;';
-        if (parts[1] === 'auto') return 'flex: 1 1 auto;';
-        if (parts[1] === 'initial') return 'flex: 0 1 auto;';
-        if (parts[1] === 'none') return 'flex: none;';
-        // flex-wrap, flex-nowrap, flex-wrap-reverse
-        if (parts[1] === 'wrap' && parts[2] === 'reverse') return 'flex-wrap: wrap-reverse;';
-        if (parts[1] === 'wrap') return 'flex-wrap: wrap;';
-        if (parts[1] === 'nowrap') return 'flex-wrap: nowrap;';
-        // flex-row, flex-row-reverse, flex-col, flex-col-reverse
-        if (parts[1] === 'row' && parts[2] === 'reverse') return 'flex-direction: row-reverse;';
-        if (parts[1] === 'row') return 'flex-direction: row;';
-        if (parts[1] === 'col' && parts[2] === 'reverse') return 'flex-direction: column-reverse;';
-        if (parts[1] === 'col') return 'flex-direction: column;';
-        // flex-grow, flex-shrink
-        if (parts[1] === 'grow') {
-            if (parts[2] === '0') return 'flex-grow: 0;';
-            return 'flex-grow: 1;';
-        }
-        if (parts[1] === 'shrink') {
-            if (parts[2] === '0') return 'flex-shrink: 0;';
-            return 'flex-shrink: 1;';
-        }
-        // flex-basis
-        if (parts[1] === 'basis') {
-            const val = getSize(parts.slice(2).join('-'));
-            if (val) return `flex-basis: ${val};`;
-        }
-    }
-    if (first === 'grid') {
-        if (parts[1] === undefined) return 'display: grid;';
-        if (parts[1] === 'cols') {
-            const val = parts[2];
-            if (val === 'none') return 'grid-template-columns: none;';
-            if (!isNaN(Number(val))) return `grid-template-columns: repeat(${val}, minmax(0, 1fr));`;
-            const sub = parts.slice(2).join('-');
-            if (sub.startsWith('[') && sub.endsWith(']')) {
-                return `grid-template-columns: ${sub.slice(1, -1)};`;
-            }
-        }
-        if (parts[1] === 'rows') {
-            const val = parts[2];
-            if (val === 'none') return 'grid-template-rows: none;';
-            if (!isNaN(Number(val))) return `grid-template-rows: repeat(${val}, minmax(0, 1fr));`;
-            const sub = parts.slice(2).join('-');
-            if (sub.startsWith('[') && sub.endsWith(']')) {
-                return `grid-template-rows: ${sub.slice(1, -1)};`;
-            }
-        }
-        if (parts[1] === 'flow') {
-            if (parts[2] === 'row' && parts[3] === 'dense') return 'grid-auto-flow: row dense;';
-            if (parts[2] === 'row') return 'grid-auto-flow: row;';
-            if (parts[2] === 'col' && parts[3] === 'dense') return 'grid-auto-flow: column dense;';
-            if (parts[2] === 'col') return 'grid-auto-flow: column;';
-            if (parts[2] === 'dense') return 'grid-auto-flow: dense;';
-        }
-        if (parts[1] === 'auto') {
-            if (parts[2] === 'cols') {
-                const val = getSize(parts.slice(3).join('-'));
-                if (val) return `grid-auto-columns: ${val};`;
-            }
-            if (parts[2] === 'rows') {
-                const val = getSize(parts.slice(3).join('-'));
-                if (val) return `grid-auto-rows: ${val};`;
-            }
-        }
-    }
-    if (first === 'hidden') return 'display: none;';
-    if (first === 'table') {
-        if (parts[1] === undefined) return 'display: table;';
-        if (parts[1] === 'caption') return 'display: table-caption;';
-        if (parts[1] === 'cell') return 'display: table-cell;';
-        if (parts[1] === 'column') {
-            if (parts[2] === 'group') return 'display: table-column-group;';
-            return 'display: table-column;';
-        }
-        if (parts[1] === 'footer') return 'display: table-footer-group;';
-        if (parts[1] === 'header') return 'display: table-header-group;';
-        if (parts[1] === 'row') {
-            if (parts[2] === 'group') return 'display: table-row-group;';
-            return 'display: table-row;';
+    // Handle scroll-m*/scroll-p* prefixes (scroll-m, scroll-mx, etc.)
+    if (first === 'scroll' && parts[1]) {
+        const compound = `scroll-${parts[1]}`;
+        const props = SCROLL_MARGIN_PROPS[compound] || SCROLL_PADDING_PROPS[compound];
+        if (props) {
+            const v = getSpacing(joinRest(parts, 2));
+            if (v) return multiProp(props, v);
         }
     }
 
-    // Position
-    if (first === 'static') return 'position: static;';
-    if (first === 'fixed') return 'position: fixed;';
-    if (first === 'absolute') return 'position: absolute;';
-    if (first === 'relative') return 'position: relative;';
-    if (first === 'sticky') return 'position: sticky;';
-
-    // Top / Right / Bottom / Left / Inset
-    const INSET_PROPS: Record<string, string> = { 'top': 'top', 'right': 'right', 'bottom': 'bottom', 'left': 'left', 'inset': 'inset', 'inset-x': 'left,right', 'inset-y': 'top,bottom' };
-    const insetKey = (first === 'inset' && (parts[1] === 'x' || parts[1] === 'y')) ? `${first}-${parts[1]}` : first;
-    if (INSET_PROPS[insetKey] !== undefined) {
-        const sliceIndex = insetKey.includes('-') ? 2 : 1;
-        const val = getSize(parts.slice(sliceIndex).join('-'));
-        if (val) {
-            const props = INSET_PROPS[insetKey].split(',');
-            return props.map(p => `${p}: ${val};`).join('\n');
-        }
-        if (parts[sliceIndex] === 'auto') {
-            const props = INSET_PROPS[insetKey].split(',');
-            return props.map(p => `${p}: auto;`).join('\n');
-        }
-        if (parts[sliceIndex] === 'full') {
-            const props = INSET_PROPS[insetKey].split(',');
-            return props.map(p => `${p}: 100%;`).join('\n');
-        }
-    }
-
-    // Z-index
-    if (first === 'z') {
-        const val = Z_INDEX_MAP[parts[1]];
-        if (val !== undefined) return `z-index: ${val};`;
-        if (!isNaN(Number(parts[1]))) return `z-index: ${parts[1]};`;
-        if (parts[1] && parts[1].startsWith('[') && parts[1].endsWith(']')) {
-            return `z-index: ${parts[1].slice(1, -1)};`;
-        }
-    }
-
-    // Box sizing
-    if (first === 'box' && parts[1] === 'border') return 'box-sizing: border-box;';
-    if (first === 'box' && parts[1] === 'content') return 'box-sizing: content-box;';
-
-    // Container
-    if (first === 'container') return 'width: 100%;\nmax-width: ...; /* responsive container */';
-
-    // Columns
-    if (first === 'columns') {
-        const val = parts[1];
-        if (!isNaN(Number(val))) return `columns: ${val};`;
-        if (val === 'auto') return 'columns: auto;';
-        if (val === '3xs') return 'columns: 16rem;';
-        if (val === '2xs') return 'columns: 18rem;';
-        if (val === 'xs') return 'columns: 20rem;';
-        if (val === 'sm') return 'columns: 24rem;';
-        if (val === 'md') return 'columns: 28rem;';
-        if (val === 'lg') return 'columns: 32rem;';
-        if (val === 'xl') return 'columns: 36rem;';
-        if (val === '2xl') return 'columns: 42rem;';
-        if (val === '3xl') return 'columns: 48rem;';
-        if (val === '4xl') return 'columns: 56rem;';
-        if (val === '5xl') return 'columns: 64rem;';
-        if (val === '6xl') return 'columns: 72rem;';
-        if (val === '7xl') return 'columns: 80rem;';
-    }
-    if (first === 'break') {
-        if (parts[1] === 'after') {
-            if (parts[2] === 'avoid') return 'break-after: avoid;';
-            if (parts[2] === 'all') return 'break-after: all;';
-            if (parts[2] === 'page') return 'break-after: page;';
-            if (parts[2] === 'left') return 'break-after: left;';
-            if (parts[2] === 'right') return 'break-after: right;';
-            if (parts[2] === 'column') return 'break-after: column;';
-        }
-        if (parts[1] === 'before') {
-            if (parts[2] === 'auto') return 'break-before: auto;';
-            if (parts[2] === 'avoid') return 'break-before: avoid;';
-            if (parts[2] === 'all') return 'break-before: all;';
-            if (parts[2] === 'page') return 'break-before: page;';
-            if (parts[2] === 'left') return 'break-before: left;';
-            if (parts[2] === 'right') return 'break-before: right;';
-            if (parts[2] === 'column') return 'break-before: column;';
-        }
-        if (parts[1] === 'inside') {
-            if (parts[2] === 'auto') return 'break-inside: auto;';
-            if (parts[2] === 'avoid') return 'break-inside: avoid;';
-            if (parts[2] === 'page') return 'break-inside: page;';
-            if (parts[2] === 'column') return 'break-inside: column;';
-        }
-    }
-
-    // Float / Clear
-    if (first === 'float') {
-        if (parts[1] === 'right') return 'float: right;';
-        if (parts[1] === 'left') return 'float: left;';
-        if (parts[1] === 'none') return 'float: none;';
-        if (parts[1] === 'start') return 'float: inline-start;';
-        if (parts[1] === 'end') return 'float: inline-end;';
-    }
-    if (first === 'clear') {
-        if (parts[1] === 'left') return 'clear: left;';
-        if (parts[1] === 'right') return 'clear: right;';
-        if (parts[1] === 'both') return 'clear: both;';
-        if (parts[1] === 'none') return 'clear: none;';
-        if (parts[1] === 'start') return 'clear: inline-start;';
-        if (parts[1] === 'end') return 'clear: inline-end;';
-    }
-
-    // Object fit / position
-    if (first === 'object') {
-        if (parts[1] === 'contain') return 'object-fit: contain;';
-        if (parts[1] === 'cover') return 'object-fit: cover;';
-        if (parts[1] === 'fill') return 'object-fit: fill;';
-        if (parts[1] === 'none') return 'object-fit: none;';
-        if (parts[1] === 'scale' && parts[2] === 'down') return 'object-fit: scale-down;';
-        if (parts[1] === 'bottom') return 'object-position: bottom;';
-        if (parts[1] === 'center') return 'object-position: center;';
-        if (parts[1] === 'left') {
-            if (parts[2] === 'bottom') return 'object-position: left bottom;';
-            if (parts[2] === 'top') return 'object-position: left top;';
-            return 'object-position: left;';
-        }
-        if (parts[1] === 'right') {
-            if (parts[2] === 'bottom') return 'object-position: right bottom;';
-            if (parts[2] === 'top') return 'object-position: right top;';
-            return 'object-position: right;';
-        }
-        if (parts[1] === 'top') return 'object-position: top;';
-    }
-
-    // Overflow
-    if (first === 'overflow') {
-        if (parts[1] === 'auto') return 'overflow: auto;';
-        if (parts[1] === 'hidden') return 'overflow: hidden;';
-        if (parts[1] === 'clip') return 'overflow: clip;';
-        if (parts[1] === 'visible') return 'overflow: visible;';
-        if (parts[1] === 'scroll') return 'overflow: scroll;';
-        if (parts[1] === 'x') {
-            if (parts[2] === 'auto') return 'overflow-x: auto;';
-            if (parts[2] === 'hidden') return 'overflow-x: hidden;';
-            if (parts[2] === 'clip') return 'overflow-x: clip;';
-            if (parts[2] === 'visible') return 'overflow-x: visible;';
-            if (parts[2] === 'scroll') return 'overflow-x: scroll;';
-        }
-        if (parts[1] === 'y') {
-            if (parts[2] === 'auto') return 'overflow-y: auto;';
-            if (parts[2] === 'hidden') return 'overflow-y: hidden;';
-            if (parts[2] === 'clip') return 'overflow-y: clip;';
-            if (parts[2] === 'visible') return 'overflow-y: visible;';
-            if (parts[2] === 'scroll') return 'overflow-y: scroll;';
-        }
-    }
-    if (first === 'overscroll') {
-        if (parts[1] === 'auto') return 'overscroll-behavior: auto;';
-        if (parts[1] === 'contain') return 'overscroll-behavior: contain;';
-        if (parts[1] === 'none') return 'overscroll-behavior: none;';
-        if (parts[1] === 'x') {
-            if (parts[2] === 'auto') return 'overscroll-behavior-x: auto;';
-            if (parts[2] === 'contain') return 'overscroll-behavior-x: contain;';
-            if (parts[2] === 'none') return 'overscroll-behavior-x: none;';
-        }
-        if (parts[1] === 'y') {
-            if (parts[2] === 'auto') return 'overscroll-behavior-y: auto;';
-            if (parts[2] === 'contain') return 'overscroll-behavior-y: contain;';
-            if (parts[2] === 'none') return 'overscroll-behavior-y: none;';
-        }
-    }
-
-    // Visibility
-    if (first === 'visible') return 'visibility: visible;';
-    if (first === 'invisible') return 'visibility: hidden;';
-    if (first === 'collapse') return 'visibility: collapse;';
-
-    // Sizing - Width
-    if (first === 'w') {
-        const val = getSize(parts.slice(1).join('-'));
-        if (val) return `width: ${val};`;
-        if (parts[1] === 'auto') return 'width: auto;';
-        if (parts[1] === 'screen') return 'width: 100vw;';
-        if (parts[1] === 'min') return 'width: min-content;';
-        if (parts[1] === 'max') return 'width: max-content;';
-        if (parts[1] === 'fit') return 'width: fit-content;';
-    }
-    // Min-Width
-    if (first === 'min' && parts[1] === 'w') {
-        const val = getSize(parts.slice(2).join('-'));
-        if (val) return `min-width: ${val};`;
-        if (parts[2] === 'full') return 'min-width: 100%;';
-        if (parts[2] === 'min') return 'min-width: min-content;';
-        if (parts[2] === 'max') return 'min-width: max-content;';
-        if (parts[2] === 'fit') return 'min-width: fit-content;';
-    }
-    // Max-Width
-    if (first === 'max' && parts[1] === 'w') {
-        const val = getSize(parts.slice(2).join('-'));
-        if (val) return `max-width: ${val};`;
-        if (parts[2] === 'none') return 'max-width: none;';
-        if (parts[2] === 'full') return 'max-width: 100%;';
-        if (parts[2] === 'min') return 'max-width: min-content;';
-        if (parts[2] === 'max') return 'max-width: max-content;';
-        if (parts[2] === 'fit') return 'max-width: fit-content;';
-        if (parts[2] === 'prose') return 'max-width: 65ch;';
-        if (parts[2] === 'screen') {
-            const bp = parts[3];
-            if (bp === 'sm') return 'max-width: 640px;';
-            if (bp === 'md') return 'max-width: 768px;';
-            if (bp === 'lg') return 'max-width: 1024px;';
-            if (bp === 'xl') return 'max-width: 1280px;';
-            if (bp === '2xl') return 'max-width: 1536px;';
-        }
-    }
-    // Height
-    if (first === 'h') {
-        if (parts[1] === 'auto') return 'height: auto;';
-        if (parts[1] === 'screen') return 'height: 100vh;';
-        const val = getSize(parts.slice(1).join('-'));
-        if (val) return `height: ${val};`;
-        if (parts[1] === 'min') return 'height: min-content;';
-        if (parts[1] === 'max') return 'height: max-content;';
-        if (parts[1] === 'fit') return 'height: fit-content;';
-    }
-    // Min-Height
-    if (first === 'min' && parts[1] === 'h') {
-        const val = getSize(parts.slice(2).join('-'));
-        if (val) return `min-height: ${val};`;
-        if (parts[2] === 'full') return 'min-height: 100%;';
-        if (parts[2] === 'screen') return 'min-height: 100vh;';
-        if (parts[2] === 'min') return 'min-height: min-content;';
-        if (parts[2] === 'max') return 'min-height: max-content;';
-        if (parts[2] === 'fit') return 'min-height: fit-content;';
-    }
-    // Max-Height
-    if (first === 'max' && parts[1] === 'h') {
-        const val = getSize(parts.slice(2).join('-'));
-        if (val) return `max-height: ${val};`;
-        if (parts[2] === 'none') return 'max-height: none;';
-        if (parts[2] === 'full') return 'max-height: 100%;';
-        if (parts[2] === 'screen') return 'max-height: 100vh;';
-        if (parts[2] === 'min') return 'max-height: min-content;';
-        if (parts[2] === 'max') return 'max-height: max-content;';
-        if (parts[2] === 'fit') return 'max-height: fit-content;';
-    }
-
-    // Aspect ratio
-    if (first === 'aspect') {
-        if (parts[1] === 'auto') return 'aspect-ratio: auto;';
-        if (parts[1] === 'square') return 'aspect-ratio: 1 / 1;';
-        if (parts[1] === 'video') return 'aspect-ratio: 16 / 9;';
-        if (parts[1] && parts[1].startsWith('[') && parts[1].endsWith(']')) {
-            return `aspect-ratio: ${parts[1].slice(1, -1)};`;
-        }
-    }
-
-    // Padding
-    const PADDING_PROPS: Record<string, string> = {
-        'p': 'padding',
-        'px': 'padding-left,padding-right',
-        'py': 'padding-top,padding-bottom',
-        'pt': 'padding-top',
-        'pr': 'padding-right',
-        'pb': 'padding-bottom',
-        'pl': 'padding-left',
-        'ps': 'padding-inline-start',
-        'pe': 'padding-inline-end',
-    };
-    if (PADDING_PROPS[first] !== undefined) {
-        const val = getSpacing(parts.slice(1).join('-'));
-        if (val) {
-            const props = PADDING_PROPS[first].split(',');
-            return props.map(p => `${p}: ${val};`).join('\n');
-        }
-    }
-
-    // Margin
-    const MARGIN_PROPS: Record<string, string> = {
-        'm': 'margin',
-        'mx': 'margin-left,margin-right',
-        'my': 'margin-top,margin-bottom',
-        'mt': 'margin-top',
-        'mr': 'margin-right',
-        'mb': 'margin-bottom',
-        'ml': 'margin-left',
-        'ms': 'margin-inline-start',
-        'me': 'margin-inline-end',
-    };
-    if (MARGIN_PROPS[first] !== undefined) {
-        const rest = parts.slice(1).join('-');
-        if (rest === 'auto') {
-            const props = MARGIN_PROPS[first].split(',');
-            return props.map(p => `${p}: auto;`).join('\n');
-        }
-        const val = getSpacing(rest);
-        if (val) {
-            const props = MARGIN_PROPS[first].split(',');
-            return props.map(p => `${p}: ${val};`).join('\n');
-        }
-    }
-
-    // Space-X / Space-Y (gap-like margins for flex/grid children)
-    if (first === 'space' && (parts[1] === 'x' || parts[1] === 'y')) {
-        const isX = parts[1] === 'x';
-        const dir = isX ? 'margin-left' : 'margin-top';
-        const invDir = isX ? 'margin-right' : 'margin-bottom';
-        const rest = parts.slice(2).join('-');
-        if (rest === 'reverse') {
-            return `--tw-space-${parts[1]}-reverse: 1;`;
-        }
-        const val = getSpacing(rest);
-        if (val) {
-            return `& > :not([hidden]) ~ :not([hidden]) {\n  --tw-space-${parts[1]}-reverse: 0;\n  ${dir}: calc(${val} * calc(1 - var(--tw-space-${parts[1]}-reverse)));\n  ${invDir}: calc(${val} * var(--tw-space-${parts[1]}-reverse));\n}`;
-        }
-    }
-
-    // Gap
-    if (first === 'gap') {
-        const val = getSpacing(parts.slice(1).join('-'));
-        if (val) return `gap: ${val};`;
-    }
-    // Gap-x and gap-y
-    if (first === 'gap' && parts[1] === 'x') {
-        const val = getSpacing(parts.slice(2).join('-'));
-        if (val) return `column-gap: ${val};`;
-    }
-    if (first === 'gap' && parts[1] === 'y') {
-        const val = getSpacing(parts.slice(2).join('-'));
-        if (val) return `row-gap: ${val};`;
-    }
-
-    // Justify / Align / Place
-    if (first === 'justify') {
-        if (parts[1] === 'normal') return 'justify-content: normal;';
-        if (parts[1] === 'start') return 'justify-content: flex-start;';
-        if (parts[1] === 'end') return 'justify-content: flex-end;';
-        if (parts[1] === 'center') return 'justify-content: center;';
-        if (parts[1] === 'between') return 'justify-content: space-between;';
-        if (parts[1] === 'around') return 'justify-content: space-around;';
-        if (parts[1] === 'evenly') return 'justify-content: space-evenly;';
-        if (parts[1] === 'stretch') return 'justify-content: stretch;';
-        if (parts[1] === 'items') {
-            if (parts[2] === 'start') return 'justify-items: start;';
-            if (parts[2] === 'end') return 'justify-items: end;';
-            if (parts[2] === 'center') return 'justify-items: center;';
-            if (parts[2] === 'stretch') return 'justify-items: stretch;';
-        }
-        if (parts[1] === 'self') {
-            if (parts[2] === 'auto') return 'justify-self: auto;';
-            if (parts[2] === 'start') return 'justify-self: start;';
-            if (parts[2] === 'end') return 'justify-self: end;';
-            if (parts[2] === 'center') return 'justify-self: center;';
-            if (parts[2] === 'stretch') return 'justify-self: stretch;';
-        }
-    }
-    if (first === 'content') {
-        if (parts[1] === 'normal') return 'align-content: normal;';
-        if (parts[1] === 'center') return 'align-content: center;';
-        if (parts[1] === 'start') return 'align-content: flex-start;';
-        if (parts[1] === 'end') return 'align-content: flex-end;';
-        if (parts[1] === 'between') return 'align-content: space-between;';
-        if (parts[1] === 'around') return 'align-content: space-around;';
-        if (parts[1] === 'evenly') return 'align-content: space-evenly;';
-        if (parts[1] === 'baseline') return 'align-content: baseline;';
-        if (parts[1] === 'stretch') return 'align-content: stretch;';
-    }
-    if (first === 'items') {
-        if (parts[1] === 'start') return 'align-items: flex-start;';
-        if (parts[1] === 'end') return 'align-items: flex-end;';
-        if (parts[1] === 'center') return 'align-items: center;';
-        if (parts[1] === 'baseline') return 'align-items: baseline;';
-        if (parts[1] === 'stretch') return 'align-items: stretch;';
-    }
-    if (first === 'self') {
-        if (parts[1] === 'auto') return 'align-self: auto;';
-        if (parts[1] === 'start') return 'align-self: flex-start;';
-        if (parts[1] === 'end') return 'align-self: flex-end;';
-        if (parts[1] === 'center') return 'align-self: center;';
-        if (parts[1] === 'baseline') return 'align-self: baseline;';
-        if (parts[1] === 'stretch') return 'align-self: stretch;';
-    }
-    if (first === 'place') {
-        if (parts[1] === 'content') {
-            if (parts[2] === 'center') return 'place-content: center;';
-            if (parts[2] === 'start') return 'place-content: start;';
-            if (parts[2] === 'end') return 'place-content: end;';
-            if (parts[2] === 'between') return 'place-content: space-between;';
-            if (parts[2] === 'around') return 'place-content: space-around;';
-            if (parts[2] === 'evenly') return 'place-content: space-evenly;';
-            if (parts[2] === 'baseline') return 'place-content: baseline;';
-            if (parts[2] === 'stretch') return 'place-content: stretch;';
-        }
-        if (parts[1] === 'items') {
-            if (parts[2] === 'start') return 'place-items: start;';
-            if (parts[2] === 'end') return 'place-items: end;';
-            if (parts[2] === 'center') return 'place-items: center;';
-            if (parts[2] === 'baseline') return 'place-items: baseline;';
-            if (parts[2] === 'stretch') return 'place-items: stretch;';
-        }
-        if (parts[1] === 'self') {
-            if (parts[2] === 'auto') return 'place-self: auto;';
-            if (parts[2] === 'start') return 'place-self: start;';
-            if (parts[2] === 'end') return 'place-self: end;';
-            if (parts[2] === 'center') return 'place-self: center;';
-            if (parts[2] === 'stretch') return 'place-self: stretch;';
-        }
-    }
-
-    // Typography
-    if (first === 'font') {
-        if (parts[1] === 'sans') return 'font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";';
-        if (parts[1] === 'serif') return 'font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;';
-        if (parts[1] === 'mono') return 'font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;';
-        const fw = FONT_WEIGHT_MAP[parts[1]];
-        if (fw !== undefined) return `font-weight: ${fw};`;
-    }
-    if (first === 'text') {
-        // text color
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `color: ${color};`;
-        // font size
-        const fs = FONT_SIZE_MAP[parts[1]];
-        if (fs) {
-            if (Array.isArray(fs)) {
-                return `font-size: ${fs[0]};\nline-height: ${fs[1]};`;
-            }
-            return `font-size: ${fs};`;
-        }
-    }
-    if (first === 'tracking') {
-        const ls = LETTER_SPACING_MAP[parts[1]];
-        if (ls) return `letter-spacing: ${ls};`;
-    }
-    if (first === 'leading') {
-        const lh = LINE_HEIGHT_MAP[parts[1]];
-        if (lh) return `line-height: ${lh};`;
-        if (!isNaN(Number(parts[1]))) return `line-height: ${parts[1]};`;
-        if (parts[1] && parts[1].startsWith('[') && parts[1].endsWith(']')) {
-            return `line-height: ${parts[1].slice(1, -1)};`;
-        }
-    }
-    if (first === 'antialiased') return '-webkit-font-smoothing: antialiased;\n-moz-osx-font-smoothing: grayscale;';
-    if (first === 'subpixel' && parts[1] === 'antialiased') return '-webkit-font-smoothing: auto;\n-moz-osx-font-smoothing: auto;';
-    if (first === 'underline') return 'text-decoration-line: underline;';
-    if (first === 'overline') return 'text-decoration-line: overline;';
-    if (first === 'line' && parts[1] === 'through') return 'text-decoration-line: line-through;';
-    if (first === 'no' && parts[1] === 'underline') return 'text-decoration-line: none;';
-    if (first === 'decoration') {
-        if (parts[1] === 'solid') return 'text-decoration-style: solid;';
-        if (parts[1] === 'double') return 'text-decoration-style: double;';
-        if (parts[1] === 'dotted') return 'text-decoration-style: dotted;';
-        if (parts[1] === 'dashed') return 'text-decoration-style: dashed;';
-        if (parts[1] === 'wavy') return 'text-decoration-style: wavy;';
-        if (parts[1] === 'auto') return 'text-decoration-thickness: auto;';
-        if (parts[1] === 'from' && parts[2] === 'font') return 'text-decoration-thickness: from-font;';
-        const thick = getSpacing(parts[1]);
-        if (thick) return `text-decoration-thickness: ${thick};`;
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `text-decoration-color: ${color};`;
-    }
-    if (first === 'uppercase') return 'text-transform: uppercase;';
-    if (first === 'lowercase') return 'text-transform: lowercase;';
-    if (first === 'capitalize') return 'text-transform: capitalize;';
-    if (first === 'normal' && parts[1] === 'case') return 'text-transform: none;';
-    if (first === 'truncate') return 'overflow: hidden;\ntext-overflow: ellipsis;\nwhite-space: nowrap;';
-    if (first === 'text' && parts[1] === 'ellipsis') return 'text-overflow: ellipsis;';
-    if (first === 'text' && parts[1] === 'clip') return 'text-overflow: clip;';
-    if (first === 'whitespace') {
-        if (parts[1] === 'normal') return 'white-space: normal;';
-        if (parts[1] === 'nowrap') return 'white-space: nowrap;';
-        if (parts[1] === 'pre') return 'white-space: pre;';
-        if (parts[1] === 'pre' && parts[2] === 'line') return 'white-space: pre-line;';
-        if (parts[1] === 'pre' && parts[2] === 'wrap') return 'white-space: pre-wrap;';
-        if (parts[1] === 'break' && parts[2] === 'spaces') return 'white-space: break-spaces;';
-    }
-    if (first === 'break') {
-        if (parts[1] === 'normal') return 'overflow-wrap: normal;\nword-break: normal;';
-        if (parts[1] === 'words') return 'overflow-wrap: break-word;';
-        if (parts[1] === 'all') return 'word-break: break-all;';
-        if (parts[1] === 'keep' && parts[2] === 'all') return 'word-break: keep-all;';
-    }
-    if (first === 'hyphens') {
-        if (parts[1] === 'none') return 'hyphens: none;';
-        if (parts[1] === 'manual') return 'hyphens: manual;';
-        if (parts[1] === 'auto') return 'hyphens: auto;';
-    }
-    if (first === 'indent') {
-        const val = getSpacing(parts.slice(1).join('-'));
-        if (val) return `text-indent: ${val};`;
-    }
-    if (first === 'align') {
-        if (parts[1] === 'baseline') return 'vertical-align: baseline;';
-        if (parts[1] === 'top') return 'vertical-align: top;';
-        if (parts[1] === 'middle') return 'vertical-align: middle;';
-        if (parts[1] === 'bottom') return 'vertical-align: bottom;';
-        if (parts[1] === 'text' && parts[2] === 'top') return 'vertical-align: text-top;';
-        if (parts[1] === 'text' && parts[2] === 'bottom') return 'vertical-align: text-bottom;';
-        if (parts[1] === 'sub') return 'vertical-align: sub;';
-        if (parts[1] === 'super') return 'vertical-align: super;';
-    }
-
-    // Backgrounds
-    if (first === 'bg') {
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `background-color: ${color};`;
-        if (parts[1] === 'fixed') return 'background-attachment: fixed;';
-        if (parts[1] === 'local') return 'background-attachment: local;';
-        if (parts[1] === 'scroll') return 'background-attachment: scroll;';
-        if (parts[1] === 'clip' && parts[2] === 'border') return 'background-clip: border-box;';
-        if (parts[1] === 'clip' && parts[2] === 'padding') return 'background-clip: padding-box;';
-        if (parts[1] === 'clip' && parts[2] === 'content') return 'background-clip: content-box;';
-        if (parts[1] === 'clip' && parts[2] === 'text') return 'background-clip: text;';
-        if (parts[1] === 'origin' && parts[2] === 'border') return 'background-origin: border-box;';
-        if (parts[1] === 'origin' && parts[2] === 'padding') return 'background-origin: padding-box;';
-        if (parts[1] === 'origin' && parts[2] === 'content') return 'background-origin: content-box;';
-        if (parts[1] === 'position') {
-            const pos = parts.slice(2).join('-');
-            if (pos) return `background-position: ${pos};`;
-        }
-        if (parts[1] === 'repeat') {
-            if (parts[2] === undefined) return 'background-repeat: repeat;';
-            if (parts[2] === 'no') return 'background-repeat: no-repeat;';
-            if (parts[2] === 'x') return 'background-repeat: repeat-x;';
-            if (parts[2] === 'y') return 'background-repeat: repeat-y;';
-            if (parts[2] === 'round') return 'background-repeat: round;';
-            if (parts[2] === 'space') return 'background-repeat: space;';
-        }
-        if (parts[1] === 'size') {
-            if (parts[2] === 'auto') return 'background-size: auto;';
-            if (parts[2] === 'cover') return 'background-size: cover;';
-            if (parts[2] === 'contain') return 'background-size: contain;';
-        }
-        if (parts[1] === 'center') return 'background-position: center;';
-        if (parts[1] === 'top') return 'background-position: top;';
-        if (parts[1] === 'bottom') return 'background-position: bottom;';
-        if (parts[1] === 'left') {
-            if (parts[2] === 'top') return 'background-position: left top;';
-            if (parts[2] === 'bottom') return 'background-position: left bottom;';
-            return 'background-position: left;';
-        }
-        if (parts[1] === 'right') {
-            if (parts[2] === 'top') return 'background-position: right top;';
-            if (parts[2] === 'bottom') return 'background-position: right bottom;';
-            return 'background-position: right;';
-        }
-        if (parts[1] === 'none') return 'background-image: none;';
-        if (parts[1] === 'gradient' && parts[2] === 'to') {
-            const dir = parts[3];
-            let gradientDir = '';
-            if (dir === 't') gradientDir = 'to top';
-            if (dir === 'tr') gradientDir = 'to top right';
-            if (dir === 'r') gradientDir = 'to right';
-            if (dir === 'br') gradientDir = 'to bottom right';
-            if (dir === 'b') gradientDir = 'to bottom';
-            if (dir === 'bl') gradientDir = 'to bottom left';
-            if (dir === 'l') gradientDir = 'to left';
-            if (dir === 'tl') gradientDir = 'to top left';
-            return `background-image: linear-gradient(${gradientDir}, var(--tw-gradient-stops));`;
-        }
-    }
-    if (first === 'from') {
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `--tw-gradient-from: ${color};\n--tw-gradient-to: ...;\n--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);`;
-    }
-    if (first === 'to') {
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `--tw-gradient-to: ${color};`;
-    }
-    if (first === 'via') {
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `--tw-gradient-stops: var(--tw-gradient-from), ${color}, var(--tw-gradient-to);`;
-    }
-
-    // Borders
-    if (first === 'rounded') {
-        const rest = parts.slice(1).join('-');
-        if (rest === '') return `border-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        const val = BORDER_RADIUS_MAP[rest];
-        if (val) return `border-radius: ${val};`;
-        if (rest === 's') return `border-start-start-radius: ${BORDER_RADIUS_MAP['DEFAULT']};\nborder-end-start-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'e') return `border-start-end-radius: ${BORDER_RADIUS_MAP['DEFAULT']};\nborder-end-end-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 't') return `border-top-left-radius: ${BORDER_RADIUS_MAP['DEFAULT']};\nborder-top-right-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'r') return `border-top-right-radius: ${BORDER_RADIUS_MAP['DEFAULT']};\nborder-bottom-right-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'b') return `border-bottom-right-radius: ${BORDER_RADIUS_MAP['DEFAULT']};\nborder-bottom-left-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'l') return `border-top-left-radius: ${BORDER_RADIUS_MAP['DEFAULT']};\nborder-bottom-left-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'tl') return `border-top-left-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'tr') return `border-top-right-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'br') return `border-bottom-right-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'bl') return `border-bottom-left-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'ss') return `border-start-start-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'se') return `border-start-end-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'es') return `border-end-start-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        if (rest === 'ee') return `border-end-end-radius: ${BORDER_RADIUS_MAP['DEFAULT']};`;
-        // rounded-* with size
-        const size = BORDER_RADIUS_MAP[rest.split('-').pop() || ''];
-        if (size && rest.includes('-')) {
-            const sub = rest.split('-')[0];
-            if (sub === 's') return `border-start-start-radius: ${size};\nborder-end-start-radius: ${size};`;
-            if (sub === 'e') return `border-start-end-radius: ${size};\nborder-end-end-radius: ${size};`;
-            if (sub === 't') return `border-top-left-radius: ${size};\nborder-top-right-radius: ${size};`;
-            if (sub === 'r') return `border-top-right-radius: ${size};\nborder-bottom-right-radius: ${size};`;
-            if (sub === 'b') return `border-bottom-right-radius: ${size};\nborder-bottom-left-radius: ${size};`;
-            if (sub === 'l') return `border-top-left-radius: ${size};\nborder-bottom-left-radius: ${size};`;
-            if (sub === 'tl') return `border-top-left-radius: ${size};`;
-            if (sub === 'tr') return `border-top-right-radius: ${size};`;
-            if (sub === 'br') return `border-bottom-right-radius: ${size};`;
-            if (sub === 'bl') return `border-bottom-left-radius: ${size};`;
-        }
-    }
-    if (first === 'border') {
-        if (parts[1] === undefined) return 'border-width: 1px;';
-        // border color
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `border-color: ${color};`;
-        if (parts[1] === 'solid') return 'border-style: solid;';
-        if (parts[1] === 'dashed') return 'border-style: dashed;';
-        if (parts[1] === 'dotted') return 'border-style: dotted;';
-        if (parts[1] === 'double') return 'border-style: double;';
-        if (parts[1] === 'hidden') return 'border-style: hidden;';
-        if (parts[1] === 'none') return 'border-style: none;';
-        if (parts[1] === 'collapse') return 'border-collapse: collapse;';
-        if (parts[1] === 'separate') return 'border-collapse: separate;';
-        if (parts[1] === 'spacing') {
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `border-spacing: ${val} ${val};`;
-        }
-        if (parts[1] === 'x') {
-            if (parts[2] === undefined) return 'border-left-width: 1px;\nborder-right-width: 1px;';
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `border-left-width: ${val};\nborder-right-width: ${val};`;
-        }
-        if (parts[1] === 'y') {
-            if (parts[2] === undefined) return 'border-top-width: 1px;\nborder-bottom-width: 1px;';
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `border-top-width: ${val};\nborder-bottom-width: ${val};`;
-        }
-        if (parts[1] === 's') {
-            if (parts[2] === undefined) return 'border-inline-start-width: 1px;';
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `border-inline-start-width: ${val};`;
-        }
-        if (parts[1] === 'e') {
-            if (parts[2] === undefined) return 'border-inline-end-width: 1px;';
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `border-inline-end-width: ${val};`;
-        }
-        if (parts[1] === 't') {
-            if (parts[2] === undefined) return 'border-top-width: 1px;';
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `border-top-width: ${val};`;
-        }
-        if (parts[1] === 'r') {
-            if (parts[2] === undefined) return 'border-right-width: 1px;';
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `border-right-width: ${val};`;
-        }
-        if (parts[1] === 'b') {
-            if (parts[2] === undefined) return 'border-bottom-width: 1px;';
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `border-bottom-width: ${val};`;
-        }
-        if (parts[1] === 'l') {
-            if (parts[2] === undefined) return 'border-left-width: 1px;';
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `border-left-width: ${val};`;
-        }
-        if (!isNaN(Number(parts[1]))) return `border-width: ${parts[1]}px;`;
-        const sp = getSpacing(parts[1]);
-        if (sp) return `border-width: ${sp};`;
-    }
-    if (first === 'divide') {
-        if (parts[1] === 'x') {
-            if (parts[2] === undefined) {
-                return '& > :not([hidden]) ~ :not([hidden]) {\n  --tw-divide-x-reverse: 0;\n  border-right-width: calc(1px * var(--tw-divide-x-reverse));\n  border-left-width: calc(1px * calc(1 - var(--tw-divide-x-reverse)));\n}';
-            }
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) {
-                return `& > :not([hidden]) ~ :not([hidden]) {\n  --tw-divide-x-reverse: 0;\n  border-right-width: calc(${val} * var(--tw-divide-x-reverse));\n  border-left-width: calc(${val} * calc(1 - var(--tw-divide-x-reverse)));\n}`;
-            }
-            if (parts[2] === 'reverse') return '--tw-divide-x-reverse: 1;';
-        }
-        if (parts[1] === 'y') {
-            if (parts[2] === undefined) {
-                return '& > :not([hidden]) ~ :not([hidden]) {\n  --tw-divide-y-reverse: 0;\n  border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));\n  border-bottom-width: calc(1px * var(--tw-divide-y-reverse));\n}';
-            }
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) {
-                return `& > :not([hidden]) ~ :not([hidden]) {\n  --tw-divide-y-reverse: 0;\n  border-top-width: calc(${val} * calc(1 - var(--tw-divide-y-reverse)));\n  border-bottom-width: calc(${val} * var(--tw-divide-y-reverse));\n}`;
-            }
-            if (parts[2] === 'reverse') return '--tw-divide-y-reverse: 1;';
-        }
-        if (parts[1] === 'solid') return '& > :not([hidden]) ~ :not([hidden]) { border-style: solid; }';
-        if (parts[1] === 'dashed') return '& > :not([hidden]) ~ :not([hidden]) { border-style: dashed; }';
-        if (parts[1] === 'dotted') return '& > :not([hidden]) ~ :not([hidden]) { border-style: dotted; }';
-        if (parts[1] === 'double') return '& > :not([hidden]) ~ :not([hidden]) { border-style: double; }';
-        if (parts[1] === 'none') return '& > :not([hidden]) ~ :not([hidden]) { border-style: none; }';
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `& > :not([hidden]) ~ :not([hidden]) { border-color: ${color}; }`;
-    }
-    if (first === 'outline') {
-        if (parts[1] === undefined) return 'outline-style: solid;';
-        if (parts[1] === 'none') return 'outline: 2px solid transparent;\noutline-offset: 2px;';
-        if (parts[1] === 'dashed') return 'outline-style: dashed;';
-        if (parts[1] === 'dotted') return 'outline-style: dotted;';
-        if (parts[1] === 'double') return 'outline-style: double;';
-        if (parts[1] === 'hidden') return 'outline-style: hidden;';
-        if (parts[1] === 'offset') {
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `outline-offset: ${val};`;
-            if (parts[2] === undefined) return 'outline-offset: 2px;';
-        }
-        const val = getSpacing(parts.slice(1).join('-'));
-        if (val) return `outline-width: ${val};`;
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `outline-color: ${color};`;
-    }
-    if (first === 'ring') {
-        if (parts[1] === undefined) {
-            return `--tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);\n--tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);\nbox-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);`;
-        }
-        if (parts[1] === 'inset') return '--tw-ring-inset: inset;';
-        if (parts[1] === 'offset') {
-            if (parts[2] === undefined) return '--tw-ring-offset-width: 2px;';
-            const val = getSpacing(parts.slice(2).join('-'));
-            if (val) return `--tw-ring-offset-width: ${val};`;
-            const color = getColor(parts.slice(2).join('-'));
-            if (color) return `--tw-ring-offset-color: ${color};`;
-        }
-        const val = getSpacing(parts.slice(1).join('-'));
-        if (val) return `--tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(${val} + var(--tw-ring-offset-width)) var(--tw-ring-color);`;
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `--tw-ring-color: ${color};`;
-    }
-
-    // Effects
-    if (first === 'shadow') {
-        if (parts[1] === undefined || parts[1] === 'DEFAULT') return 'box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);';
-        if (parts[1] === 'sm') return 'box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);';
-        if (parts[1] === 'md') return 'box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);';
-        if (parts[1] === 'lg') return 'box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);';
-        if (parts[1] === 'xl') return 'box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);';
-        if (parts[1] === '2xl') return 'box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);';
-        if (parts[1] === 'inner') return 'box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);';
-        if (parts[1] === 'none') return 'box-shadow: 0 0 #0000;';
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `--tw-shadow-color: ${color};`;
-    }
-    if (first === 'opacity') {
-        const val = parts[1];
-        if (!isNaN(Number(val))) {
-            const num = parseInt(val, 10);
-            if (num >= 0 && num <= 100) return `opacity: ${num / 100};`;
-        }
-        if (val && val.startsWith('[') && val.endsWith(']')) {
-            return `opacity: ${val.slice(1, -1)};`;
-        }
-    }
-    if (first === 'mix' && parts[1] === 'blend') {
-        if (parts[2] === 'normal') return 'mix-blend-mode: normal;';
-        if (parts[2] === 'multiply') return 'mix-blend-mode: multiply;';
-        if (parts[2] === 'screen') return 'mix-blend-mode: screen;';
-        if (parts[2] === 'overlay') return 'mix-blend-mode: overlay;';
-        if (parts[2] === 'darken') return 'mix-blend-mode: darken;';
-        if (parts[2] === 'lighten') return 'mix-blend-mode: lighten;';
-        if (parts[2] === 'color' && parts[3] === 'dodge') return 'mix-blend-mode: color-dodge;';
-        if (parts[2] === 'color' && parts[3] === 'burn') return 'mix-blend-mode: color-burn;';
-        if (parts[2] === 'hard' && parts[3] === 'light') return 'mix-blend-mode: hard-light;';
-        if (parts[2] === 'soft' && parts[3] === 'light') return 'mix-blend-mode: soft-light;';
-        if (parts[2] === 'difference') return 'mix-blend-mode: difference;';
-        if (parts[2] === 'exclusion') return 'mix-blend-mode: exclusion;';
-        if (parts[2] === 'hue') return 'mix-blend-mode: hue;';
-        if (parts[2] === 'saturation') return 'mix-blend-mode: saturation;';
-        if (parts[2] === 'color') return 'mix-blend-mode: color;';
-        if (parts[2] === 'luminosity') return 'mix-blend-mode: luminosity;';
-        if (parts[2] === 'plus' && parts[3] === 'darker') return 'mix-blend-mode: plus-darker;';
-        if (parts[2] === 'plus' && parts[3] === 'lighter') return 'mix-blend-mode: plus-lighter;';
-    }
-    if (first === 'bg' && parts[1] === 'blend') {
-        if (parts[2] === 'normal') return 'background-blend-mode: normal;';
-        if (parts[2] === 'multiply') return 'background-blend-mode: multiply;';
-        if (parts[2] === 'screen') return 'background-blend-mode: screen;';
-        if (parts[2] === 'overlay') return 'background-blend-mode: overlay;';
-        if (parts[2] === 'darken') return 'background-blend-mode: darken;';
-        if (parts[2] === 'lighten') return 'background-blend-mode: lighten;';
-        if (parts[2] === 'color' && parts[3] === 'dodge') return 'background-blend-mode: color-dodge;';
-        if (parts[2] === 'color' && parts[3] === 'burn') return 'background-blend-mode: color-burn;';
-        if (parts[2] === 'hard' && parts[3] === 'light') return 'background-blend-mode: hard-light;';
-        if (parts[2] === 'soft' && parts[3] === 'light') return 'background-blend-mode: soft-light;';
-        if (parts[2] === 'difference') return 'background-blend-mode: difference;';
-        if (parts[2] === 'exclusion') return 'background-blend-mode: exclusion;';
-        if (parts[2] === 'hue') return 'background-blend-mode: hue;';
-        if (parts[2] === 'saturation') return 'background-blend-mode: saturation;';
-        if (parts[2] === 'color') return 'background-blend-mode: color;';
-        if (parts[2] === 'luminosity') return 'background-blend-mode: luminosity;';
-    }
-
-    // Transforms
-    if (first === 'transform') {
-        if (parts[1] === undefined) return 'transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));';
-        if (parts[1] === 'cpu') return 'transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));';
-        if (parts[1] === 'gpu') return 'transform: translate3d(var(--tw-translate-x), var(--tw-translate-y), 0) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));';
-        if (parts[1] === 'none') return 'transform: none;';
-    }
-    if (first === 'origin') {
-        if (parts[1] === 'center') return 'transform-origin: center;';
-        if (parts[1] === 'top') return 'transform-origin: top;';
-        if (parts[1] === 'top' && parts[2] === 'right') return 'transform-origin: top right;';
-        if (parts[1] === 'right') return 'transform-origin: right;';
-        if (parts[1] === 'bottom' && parts[2] === 'right') return 'transform-origin: bottom right;';
-        if (parts[1] === 'bottom') return 'transform-origin: bottom;';
-        if (parts[1] === 'bottom' && parts[2] === 'left') return 'transform-origin: bottom left;';
-        if (parts[1] === 'left') return 'transform-origin: left;';
-        if (parts[1] === 'top' && parts[2] === 'left') return 'transform-origin: top left;';
-    }
-    if (first === 'translate') {
-        if (parts[1] === 'x') {
-            const val = getSize(parts.slice(2).join('-'));
-            if (val) return `--tw-translate-x: ${val};\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-            if (parts[2] === 'full') return `--tw-translate-x: 100%;\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-        }
-        if (parts[1] === 'y') {
-            const val = getSize(parts.slice(2).join('-'));
-            if (val) return `--tw-translate-y: ${val};\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-            if (parts[2] === 'full') return `--tw-translate-y: 100%;\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-        }
-    }
-    if (first === 'rotate') {
-        const val = parts.slice(1).join('-');
-        if (!isNaN(Number(val))) return `--tw-rotate: ${val}deg;\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-        if (val.startsWith('[') && val.endsWith(']')) {
-            return `--tw-rotate: ${val.slice(1, -1)};\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-        }
-    }
-    if (first === 'skew') {
-        if (parts[1] === 'x') {
-            const val = parts.slice(2).join('-');
-            if (!isNaN(Number(val))) return `--tw-skew-x: ${val}deg;\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-            if (val.startsWith('[') && val.endsWith(']')) return `--tw-skew-x: ${val.slice(1, -1)};\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-        }
-        if (parts[1] === 'y') {
-            const val = parts.slice(2).join('-');
-            if (!isNaN(Number(val))) return `--tw-skew-y: ${val}deg;\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-            if (val.startsWith('[') && val.endsWith(']')) return `--tw-skew-y: ${val.slice(1, -1)};\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-        }
-    }
-    if (first === 'scale') {
-        if (parts[1] === 'x') {
-            const val = parts[2];
-            if (!isNaN(Number(val))) return `--tw-scale-x: ${Number(val) / 100};\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-            if (val.startsWith('[') && val.endsWith(']')) return `--tw-scale-x: ${val.slice(1, -1)};\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-        }
-        if (parts[1] === 'y') {
-            const val = parts[2];
-            if (!isNaN(Number(val))) return `--tw-scale-y: ${Number(val) / 100};\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-            if (val.startsWith('[') && val.endsWith(']')) return `--tw-scale-y: ${val.slice(1, -1)};\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-        }
-        if (parts[1] === undefined || (!isNaN(Number(parts[1])))) {
-            const val = parts[1] || '100';
-            const num = Number(val) / 100;
-            return `--tw-scale-x: ${num};\n--tw-scale-y: ${num};\ntransform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));`;
-        }
-    }
-
-    // Transitions
-    if (first === 'transition') {
-        if (parts[1] === undefined || parts[1] === 'all') return 'transition-property: all;\ntransition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);\ntransition-duration: 150ms;';
-        if (parts[1] === 'none') return 'transition-property: none;';
-        if (parts[1] === 'colors') return 'transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;\ntransition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);\ntransition-duration: 150ms;';
-        if (parts[1] === 'opacity') return 'transition-property: opacity;\ntransition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);\ntransition-duration: 150ms;';
-        if (parts[1] === 'shadow') return 'transition-property: box-shadow;\ntransition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);\ntransition-duration: 150ms;';
-        if (parts[1] === 'transform') return 'transition-property: transform;\ntransition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);\ntransition-duration: 150ms;';
-    }
-    if (first === 'duration') {
-        if (!isNaN(Number(parts[1]))) return `transition-duration: ${parts[1]}ms;`;
-        if (parts[1] && parts[1].startsWith('[') && parts[1].endsWith(']')) return `transition-duration: ${parts[1].slice(1, -1)};`;
-    }
-    if (first === 'ease') {
-        if (parts[1] === 'linear') return 'transition-timing-function: linear;';
-        if (parts[1] === 'in') return 'transition-timing-function: cubic-bezier(0.4, 0, 1, 1);';
-        if (parts[1] === 'out') return 'transition-timing-function: cubic-bezier(0, 0, 0.2, 1);';
-        if (parts[1] === 'in' && parts[2] === 'out') return 'transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);';
-    }
-    if (first === 'delay') {
-        if (!isNaN(Number(parts[1]))) return `transition-delay: ${parts[1]}ms;`;
-        if (parts[1] && parts[1].startsWith('[') && parts[1].endsWith(']')) return `transition-delay: ${parts[1].slice(1, -1)};`;
-    }
-    if (first === 'animate') {
-        if (parts[1] === 'none') return 'animation: none;';
-        if (parts[1] === 'spin') return 'animation: spin 1s linear infinite;';
-        if (parts[1] === 'ping') return 'animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;';
-        if (parts[1] === 'pulse') return 'animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;';
-        if (parts[1] === 'bounce') return 'animation: bounce 1s infinite;';
-    }
-
-    // Filters
-    if (first === 'blur') {
-        if (parts[1] === undefined) return 'filter: blur(8px);';
-        if (parts[1] === 'sm') return 'filter: blur(4px);';
-        if (parts[1] === 'md') return 'filter: blur(12px);';
-        if (parts[1] === 'lg') return 'filter: blur(16px);';
-        if (parts[1] === 'xl') return 'filter: blur(24px);';
-        if (parts[1] === '2xl') return 'filter: blur(40px);';
-        if (parts[1] === '3xl') return 'filter: blur(64px);';
-        if (parts[1] === 'none') return 'filter: none;';
-        if (parts[1] && parts[1].startsWith('[') && parts[1].endsWith(']')) return `filter: blur(${parts[1].slice(1, -1)});`;
-    }
-    if (first === 'brightness') {
-        const val = parts[1];
-        if (!isNaN(Number(val))) return `filter: brightness(${Number(val) / 100});`;
-        if (val && val.startsWith('[') && val.endsWith(']')) return `filter: brightness(${val.slice(1, -1)});`;
-    }
-    if (first === 'contrast') {
-        const val = parts[1];
-        if (!isNaN(Number(val))) return `filter: contrast(${Number(val) / 100});`;
-        if (val && val.startsWith('[') && val.endsWith(']')) return `filter: contrast(${val.slice(1, -1)});`;
-    }
-    if (first === 'drop' && parts[1] === 'shadow') {
-        if (parts[2] === undefined || parts[2] === 'sm') return 'filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.05));';
-        if (parts[2] === 'DEFAULT' || parts[2] === undefined) return 'filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.1));';
-        if (parts[2] === 'md') return 'filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));';
-        if (parts[2] === 'lg') return 'filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));';
-        if (parts[2] === 'xl') return 'filter: drop-shadow(0 20px 13px rgb(0 0 0 / 0.03)) drop-shadow(0 8px 5px rgb(0 0 0 / 0.08));';
-        if (parts[2] === '2xl') return 'filter: drop-shadow(0 25px 25px rgb(0 0 0 / 0.15));';
-        if (parts[2] === 'none') return 'filter: drop-shadow(0 0 #0000);';
-    }
-    if (first === 'grayscale') {
-        const val = parts[1];
-        if (val === undefined || val === '0') return 'filter: grayscale(0);';
-        if (val === '') return 'filter: grayscale(1);';
-        if (!isNaN(Number(val))) return `filter: grayscale(${Number(val) / 100});`;
-    }
-    if (first === 'hue' && parts[1] === 'rotate') {
-        const val = parts[2];
-        if (!isNaN(Number(val))) return `filter: hue-rotate(${val}deg);`;
-        if (val && val.startsWith('[') && val.endsWith(']')) return `filter: hue-rotate(${val.slice(1, -1)});`;
-    }
-    if (first === 'invert') {
-        const val = parts[1];
-        if (val === undefined || val === '0') return 'filter: invert(0);';
-        if (val === '') return 'filter: invert(1);';
-        if (!isNaN(Number(val))) return `filter: invert(${Number(val) / 100});`;
-    }
-    if (first === 'saturate') {
-        const val = parts[1];
-        if (!isNaN(Number(val))) return `filter: saturate(${Number(val) / 100});`;
-        if (val && val.startsWith('[') && val.endsWith(']')) return `filter: saturate(${val.slice(1, -1)});`;
-    }
-    if (first === 'sepia') {
-        const val = parts[1];
-        if (val === undefined || val === '0') return 'filter: sepia(0);';
-        if (val === '') return 'filter: sepia(1);';
-        if (!isNaN(Number(val))) return `filter: sepia(${Number(val) / 100});`;
-    }
-    if (first === 'backdrop') {
-        if (parts[1] === 'blur') {
-            if (parts[2] === undefined) return 'backdrop-filter: blur(8px);';
-            if (parts[2] === 'sm') return 'backdrop-filter: blur(4px);';
-            if (parts[2] === 'md') return 'backdrop-filter: blur(12px);';
-            if (parts[2] === 'lg') return 'backdrop-filter: blur(16px);';
-            if (parts[2] === 'xl') return 'backdrop-filter: blur(24px);';
-            if (parts[2] === '2xl') return 'backdrop-filter: blur(40px);';
-            if (parts[2] === '3xl') return 'backdrop-filter: blur(64px);';
-            if (parts[2] === 'none') return 'backdrop-filter: none;';
-            if (parts[2] && parts[2].startsWith('[') && parts[2].endsWith(']')) return `backdrop-filter: blur(${parts[2].slice(1, -1)});`;
-        }
-        if (parts[1] === 'brightness') {
-            const val = parts[2];
-            if (!isNaN(Number(val))) return `backdrop-filter: brightness(${Number(val) / 100});`;
-            if (val && val.startsWith('[') && val.endsWith(']')) return `backdrop-filter: brightness(${val.slice(1, -1)});`;
-        }
-        if (parts[1] === 'contrast') {
-            const val = parts[2];
-            if (!isNaN(Number(val))) return `backdrop-filter: contrast(${Number(val) / 100});`;
-            if (val && val.startsWith('[') && val.endsWith(']')) return `backdrop-filter: contrast(${val.slice(1, -1)});`;
-        }
-        if (parts[1] === 'grayscale') {
-            const val = parts[2];
-            if (val === undefined || val === '0') return 'backdrop-filter: grayscale(0);';
-            if (val === '') return 'backdrop-filter: grayscale(1);';
-            if (!isNaN(Number(val))) return `backdrop-filter: grayscale(${Number(val) / 100});`;
-        }
-        if (parts[1] === 'hue' && parts[2] === 'rotate') {
-            const val = parts[3];
-            if (!isNaN(Number(val))) return `backdrop-filter: hue-rotate(${val}deg);`;
-            if (val && val.startsWith('[') && val.endsWith(']')) return `backdrop-filter: hue-rotate(${val.slice(1, -1)});`;
-        }
-        if (parts[1] === 'invert') {
-            const val = parts[2];
-            if (val === undefined || val === '0') return 'backdrop-filter: invert(0);';
-            if (val === '') return 'backdrop-filter: invert(1);';
-            if (!isNaN(Number(val))) return `backdrop-filter: invert(${Number(val) / 100});`;
-        }
-        if (parts[1] === 'opacity') {
-            const val = parts[2];
-            if (!isNaN(Number(val))) return `backdrop-filter: opacity(${Number(val) / 100});`;
-            if (val && val.startsWith('[') && val.endsWith(']')) return `backdrop-filter: opacity(${val.slice(1, -1)});`;
-        }
-        if (parts[1] === 'saturate') {
-            const val = parts[2];
-            if (!isNaN(Number(val))) return `backdrop-filter: saturate(${Number(val) / 100});`;
-            if (val && val.startsWith('[') && val.endsWith(']')) return `backdrop-filter: saturate(${val.slice(1, -1)});`;
-        }
-        if (parts[1] === 'sepia') {
-            const val = parts[2];
-            if (val === undefined || val === '0') return 'backdrop-filter: sepia(0);';
-            if (val === '') return 'backdrop-filter: sepia(1);';
-            if (!isNaN(Number(val))) return `backdrop-filter: sepia(${Number(val) / 100});`;
-        }
-    }
-
-    // Cursor
-    if (first === 'cursor') {
-        if (parts[1] === 'auto') return 'cursor: auto;';
-        if (parts[1] === 'default') return 'cursor: default;';
-        if (parts[1] === 'pointer') return 'cursor: pointer;';
-        if (parts[1] === 'wait') return 'cursor: wait;';
-        if (parts[1] === 'text') return 'cursor: text;';
-        if (parts[1] === 'move') return 'cursor: move;';
-        if (parts[1] === 'help') return 'cursor: help;';
-        if (parts[1] === 'not' && parts[2] === 'allowed') return 'cursor: not-allowed;';
-        if (parts[1] === 'none') return 'cursor: none;';
-        if (parts[1] === 'context' && parts[2] === 'menu') return 'cursor: context-menu;';
-        if (parts[1] === 'progress') return 'cursor: progress;';
-        if (parts[1] === 'cell') return 'cursor: cell;';
-        if (parts[1] === 'crosshair') return 'cursor: crosshair;';
-        if (parts[1] === 'vertical' && parts[2] === 'text') return 'cursor: vertical-text;';
-        if (parts[1] === 'alias') return 'cursor: alias;';
-        if (parts[1] === 'copy') return 'cursor: copy;';
-        if (parts[1] === 'no' && parts[2] === 'drop') return 'cursor: no-drop;';
-        if (parts[1] === 'grab') return 'cursor: grab;';
-        if (parts[1] === 'grabbing') return 'cursor: grabbing;';
-        if (parts[1] === 'all' && parts[2] === 'scroll') return 'cursor: all-scroll;';
-        if (parts[1] === 'col' && parts[2] === 'resize') return 'cursor: col-resize;';
-        if (parts[1] === 'row' && parts[2] === 'resize') return 'cursor: row-resize;';
-        if (parts[1] === 'nwse' && parts[2] === 'resize') return 'cursor: nwse-resize;';
-        if (parts[1] === 'nesw' && parts[2] === 'resize') return 'cursor: nesw-resize;';
-        if (parts[1] === 'ew' && parts[2] === 'resize') return 'cursor: ew-resize;';
-        if (parts[1] === 'ns' && parts[2] === 'resize') return 'cursor: ns-resize;';
-        if (parts[1] === 'ne' && parts[2] === 'resize') return 'cursor: ne-resize;';
-        if (parts[1] === 'nw' && parts[2] === 'resize') return 'cursor: nw-resize;';
-        if (parts[1] === 'se' && parts[2] === 'resize') return 'cursor: se-resize;';
-        if (parts[1] === 'sw' && parts[2] === 'resize') return 'cursor: sw-resize;';
-        if (parts[1] === 'zoom' && parts[2] === 'in') return 'cursor: zoom-in;';
-        if (parts[1] === 'zoom' && parts[2] === 'out') return 'cursor: zoom-out;';
-    }
-
-    // Pointer events / user-select / resize
-    if (first === 'pointer' && parts[1] === 'events') {
-        if (parts[2] === 'auto') return 'pointer-events: auto;';
-        if (parts[2] === 'none') return 'pointer-events: none;';
-    }
-    if (first === 'resize') {
-        if (parts[1] === undefined) return 'resize: both;';
-        if (parts[1] === 'none') return 'resize: none;';
-        if (parts[1] === 'y') return 'resize: vertical;';
-        if (parts[1] === 'x') return 'resize: horizontal;';
-    }
-    if (first === 'select') {
-        if (parts[1] === 'none') return 'user-select: none;';
-        if (parts[1] === 'text') return 'user-select: text;';
-        if (parts[1] === 'all') return 'user-select: all;';
-        if (parts[1] === 'auto') return 'user-select: auto;';
-    }
-    if (first === 'touch' && parts[1] === 'action') {
-        if (parts[2] === 'auto') return 'touch-action: auto;';
-        if (parts[2] === 'none') return 'touch-action: none;';
-        if (parts[2] === 'pan' && parts[3] === 'x') return 'touch-action: pan-x;';
-        if (parts[2] === 'pan' && parts[3] === 'left') return 'touch-action: pan-left;';
-        if (parts[2] === 'pan' && parts[3] === 'right') return 'touch-action: pan-right;';
-        if (parts[2] === 'pan' && parts[3] === 'y') return 'touch-action: pan-y;';
-        if (parts[2] === 'pan' && parts[3] === 'up') return 'touch-action: pan-up;';
-        if (parts[2] === 'pan' && parts[3] === 'down') return 'touch-action: pan-down;';
-        if (parts[2] === 'pinch' && parts[3] === 'zoom') return 'touch-action: pinch-zoom;';
-        if (parts[2] === 'manipulation') return 'touch-action: manipulation;';
-    }
-    if (first === 'scroll' && parts[1] === 'behavior') {
-        if (parts[2] === 'auto') return 'scroll-behavior: auto;';
-        if (parts[2] === 'smooth') return 'scroll-behavior: smooth;';
-    }
-    if (first === 'snap' && parts[1] === 'align') {
-        if (parts[2] === 'none') return 'scroll-snap-align: none;';
-        if (parts[2] === 'start') return 'scroll-snap-align: start;';
-        if (parts[2] === 'end') return 'scroll-snap-align: end;';
-        if (parts[2] === 'center') return 'scroll-snap-align: center;';
-    }
-    if (first === 'snap' && parts[1] === 'start') {
-        if (parts[2] === 'normal') return 'scroll-snap-type: x mandatory;';
-        if (parts[2] === 'always') return 'scroll-snap-type: x proximity;';
-    }
-    if (first === 'snap' && parts[1] === 'stop') {
-        if (parts[2] === 'normal') return 'scroll-snap-stop: normal;';
-        if (parts[2] === 'always') return 'scroll-snap-stop: always;';
-    }
-
-    // List style
-    if (first === 'list') {
-        if (parts[1] === 'none') return 'list-style-type: none;';
-        if (parts[1] === 'disc') return 'list-style-type: disc;';
-        if (parts[1] === 'decimal') return 'list-style-type: decimal;';
-        if (parts[1] === 'image' && parts[2] === 'none') return 'list-style-image: none;';
-        if (parts[1] === 'inside') return 'list-style-position: inside;';
-        if (parts[1] === 'outside') return 'list-style-position: outside;';
-    }
-
-    // Fill / Stroke
-    if (first === 'fill') {
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `fill: ${color};`;
-        if (parts[1] === 'none') return 'fill: none;';
-        if (parts[1] === 'current') return 'fill: currentColor;';
-    }
-    if (first === 'stroke') {
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `stroke: ${color};`;
-        if (parts[1] === 'none') return 'stroke: none;';
-        if (parts[1] === 'current') return 'stroke: currentColor;';
-        if (!isNaN(Number(parts[1]))) return `stroke-width: ${parts[1]};`;
-    }
-
-    // Screen readers
-    if (first === 'sr' && parts[1] === 'only') return 'position: absolute;\nwidth: 1px;\nheight: 1px;\npadding: 0;\nmargin: -1px;\noverflow: hidden;\nclip: rect(0, 0, 0, 0);\nwhite-space: nowrap;\nborder-width: 0;';
-    if (first === 'not' && parts[1] === 'sr' && parts[2] === 'only') return 'position: static;\nwidth: auto;\nheight: auto;\npadding: 0;\nmargin: 0;\noverflow: visible;\nclip: auto;\nwhite-space: normal;';
-
-    // Order
-    if (first === 'order') {
-        const val = parts[1];
-        if (!isNaN(Number(val))) return `order: ${val};`;
-        if (val === 'first') return 'order: -9999;';
-        if (val === 'last') return 'order: 9999;';
-        if (val === 'none') return 'order: 0;';
-        if (val && val.startsWith('[') && val.endsWith(']')) return `order: ${val.slice(1, -1)};`;
-    }
-
-    // Grid col/row span/start/end
-    if (first === 'col') {
-        if (parts[1] === 'auto') return 'grid-column: auto;';
-        if (parts[1] === 'span') {
-            if (!isNaN(Number(parts[2]))) return `grid-column: span ${parts[2]} / span ${parts[2]};`;
-            if (parts[2] === 'full') return 'grid-column: 1 / -1;';
-        }
-        if (parts[1] === 'start') {
-            if (!isNaN(Number(parts[2]))) return `grid-column-start: ${parts[2]};`;
-            if (parts[2] === 'auto') return 'grid-column-start: auto;';
-        }
-        if (parts[1] === 'end') {
-            if (!isNaN(Number(parts[2]))) return `grid-column-end: ${parts[2]};`;
-            if (parts[2] === 'auto') return 'grid-column-end: auto;';
-        }
-    }
-    if (first === 'row') {
-        if (parts[1] === 'auto') return 'grid-row: auto;';
-        if (parts[1] === 'span') {
-            if (!isNaN(Number(parts[2]))) return `grid-row: span ${parts[2]} / span ${parts[2]};`;
-            if (parts[2] === 'full') return 'grid-row: 1 / -1;';
-        }
-        if (parts[1] === 'start') {
-            if (!isNaN(Number(parts[2]))) return `grid-row-start: ${parts[2]};`;
-            if (parts[2] === 'auto') return 'grid-row-start: auto;';
-        }
-        if (parts[1] === 'end') {
-            if (!isNaN(Number(parts[2]))) return `grid-row-end: ${parts[2]};`;
-            if (parts[2] === 'auto') return 'grid-row-end: auto;';
-        }
-    }
-
-    // Isolation
-    if (first === 'isolate') return 'isolation: isolate;';
-    if (first === 'isolation' && parts[1] === 'auto') return 'isolation: auto;';
-
-    // Accent color
-    if (first === 'accent') {
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `accent-color: ${color};`;
-        if (parts[1] === 'auto') return 'accent-color: auto;';
-    }
-
-    // Appearance
-    if (first === 'appearance') {
-        if (parts[1] === 'none') return 'appearance: none;';
-        if (parts[1] === 'auto') return 'appearance: auto;';
-    }
-
-    // Caret color
-    if (first === 'caret') {
-        const color = getColor(parts.slice(1).join('-'));
-        if (color) return `caret-color: ${color};`;
-        if (parts[1] === 'auto') return 'caret-color: auto;';
-    }
-
-    // Scroll margin / padding
-    const SCROLL_MARGIN_PROPS: Record<string, string> = {
-        'scroll-m': 'scroll-margin',
-        'scroll-mx': 'scroll-margin-left,scroll-margin-right',
-        'scroll-my': 'scroll-margin-top,scroll-margin-bottom',
-        'scroll-mt': 'scroll-margin-top',
-        'scroll-mr': 'scroll-margin-right',
-        'scroll-mb': 'scroll-margin-bottom',
-        'scroll-ml': 'scroll-margin-left',
-        'scroll-ms': 'scroll-margin-inline-start',
-        'scroll-me': 'scroll-margin-inline-end',
-    };
-    if (SCROLL_MARGIN_PROPS[first] !== undefined) {
-        const val = getSpacing(parts.slice(1).join('-'));
-        if (val) {
-            const props = SCROLL_MARGIN_PROPS[first].split(',');
-            return props.map(p => `${p}: ${val};`).join('\n');
-        }
-    }
-    const SCROLL_PADDING_PROPS: Record<string, string> = {
-        'scroll-p': 'scroll-padding',
-        'scroll-px': 'scroll-padding-left,scroll-padding-right',
-        'scroll-py': 'scroll-padding-top,scroll-padding-bottom',
-        'scroll-pt': 'scroll-padding-top',
-        'scroll-pr': 'scroll-padding-right',
-        'scroll-pb': 'scroll-padding-bottom',
-        'scroll-pl': 'scroll-padding-left',
-        'scroll-ps': 'scroll-padding-inline-start',
-        'scroll-pe': 'scroll-padding-inline-end',
-    };
-    if (SCROLL_PADDING_PROPS[first] !== undefined) {
-        const val = getSpacing(parts.slice(1).join('-'));
-        if (val) {
-            const props = SCROLL_PADDING_PROPS[first].split(',');
-            return props.map(p => `${p}: ${val};`).join('\n');
-        }
-    }
-
-    // Stroke dash / linecap / linejoin
-    if (first === 'stroke' && parts[1] === 'dash') {
-        if (parts[2] === undefined) return 'stroke-dasharray: 1 3;';
-        if (!isNaN(Number(parts[2]))) return `stroke-dasharray: ${parts[2]} ${Number(parts[2]) * 2};`;
-    }
-    if (first === 'stroke' && parts[1] === 'linecap') {
-        if (parts[2] === 'butt') return 'stroke-linecap: butt;';
-        if (parts[2] === 'round') return 'stroke-linecap: round;';
-        if (parts[2] === 'square') return 'stroke-linecap: square;';
-    }
-    if (first === 'stroke' && parts[1] === 'linejoin') {
-        if (parts[2] === 'miter') return 'stroke-linejoin: miter;';
-        if (parts[2] === 'round') return 'stroke-linejoin: round;';
-        if (parts[2] === 'bevel') return 'stroke-linejoin: bevel;';
-    }
-    if (first === 'stroke' && parts[1] === 'opacity') {
-        const val = parts[2];
-        if (!isNaN(Number(val))) return `stroke-opacity: ${Number(val) / 100};`;
-    }
-
-    // Fill opacity
-    if (first === 'fill' && parts[1] === 'opacity') {
-        const val = parts[2];
-        if (!isNaN(Number(val))) return `fill-opacity: ${Number(val) / 100};`;
-    }
-
-    // Stroke offset
-    if (first === 'stroke' && parts[1] === 'offset') {
-        const val = parts[2];
-        if (!isNaN(Number(val))) return `stroke-dashoffset: ${val};`;
-    }
-
-    // Table layout
-    if (first === 'table' && parts[1] === 'auto') return 'table-layout: auto;';
-    if (first === 'table' && parts[1] === 'fixed') return 'table-layout: fixed;';
-
-    // Caption side
-    if (first === 'caption') {
-        if (parts[1] === 'top') return 'caption-side: top;';
-        if (parts[1] === 'bottom') return 'caption-side: bottom;';
-    }
-
-    // Empty cells
-    if (first === 'empty' && parts[1] === 'cells') {
-        if (parts[2] === 'show') return 'empty-cells: show;';
-        if (parts[2] === 'hide') return 'empty-cells: hide;';
-    }
-
-    // Visibility / display extras
-    if (first === 'contents') return 'display: contents;';
-    if (first === 'flow' && parts[1] === 'root') return 'display: flow-root;';
-    if (first === 'list' && parts[1] === 'item') return 'display: list-item;';
-
-    // Print
-    if (first === 'print') {
-        if (parts[1] === 'visible') return 'print-color-adjust: economy;';
-        if (parts[1] === 'exact') return 'print-color-adjust: exact;';
-    }
+    const handler = handlers[first];
+    if (handler) return handler(parts);
 
     return undefined;
 }

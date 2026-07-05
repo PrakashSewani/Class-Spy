@@ -4,7 +4,11 @@ import { CssHoverProvider } from './hoverProvider';
 import { CssUsageHoverProvider } from './cssUsageHoverProvider';
 
 export function activate(context: vscode.ExtensionContext) {
+    const outputChannel = vscode.window.createOutputChannel('Class Spy');
+    context.subscriptions.push(outputChannel);
+
     const indexer = new CssIndexer();
+    indexer.setLogger(outputChannel);
     const hoverProvider = new CssHoverProvider(indexer);
 
     const selector: vscode.DocumentSelector = [
@@ -16,6 +20,7 @@ export function activate(context: vscode.ExtensionContext) {
         { scheme: 'file', language: 'vue' },
         { scheme: 'file', language: 'svelte' },
         { scheme: 'file', language: 'astro' },
+        { scheme: 'file', language: 'angular' },
         { scheme: 'untitled', language: 'html' },
         { scheme: 'untitled', language: 'javascript' },
         { scheme: 'untitled', language: 'typescript' },
@@ -24,13 +29,13 @@ export function activate(context: vscode.ExtensionContext) {
         { scheme: 'untitled', language: 'vue' },
         { scheme: 'untitled', language: 'svelte' },
         { scheme: 'untitled', language: 'astro' },
+        { scheme: 'untitled', language: 'angular' },
     ];
 
     context.subscriptions.push(
         vscode.languages.registerHoverProvider(selector, hoverProvider)
     );
 
-    // Reverse lookup: hover in CSS files to see where classes are used
     const cssSelector: vscode.DocumentSelector = [
         { scheme: 'file', language: 'css' },
         { scheme: 'file', language: 'scss' },
@@ -83,10 +88,8 @@ export function activate(context: vscode.ExtensionContext) {
                 new vscode.Position(endLine, endChar)
             );
 
-            // Select the exact rule text for immediate editing
             editor.selection = new vscode.Selection(targetRange.start, targetRange.end);
 
-            // Reveal and center the selected rule
             editor.revealRange(
                 targetRange,
                 vscode.TextEditorRevealType.InCenterIfOutsideViewport

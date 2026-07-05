@@ -134,5 +134,49 @@ suite('cssIndexer', () => {
         assert.strictEqual(defs[0].line, 10);
         assert.strictEqual(defs[0].startLine, 10);
     });
+
+    test('findUsages returns matching template files', async () => {
+        indexer['templateFiles'] = [
+            { toString: () => 'file:///a.html' } as any,
+            { toString: () => 'file:///b.html' } as any,
+        ];
+        indexer['fileContentCache'].set('file:///a.html', [
+            '<div class="btn">Click</div>',
+            '<span class="btn-primary">Primary</span>',
+        ]);
+        indexer['fileContentCache'].set('file:///b.html', [
+            '<button class="btn">Submit</button>',
+        ]);
+
+        const usages = await indexer.findUsages('btn');
+        assert.strictEqual(usages.length, 2);
+        assert.ok(usages.some(u => u.uri === 'file:///a.html'));
+        assert.ok(usages.some(u => u.uri === 'file:///b.html'));
+    });
+
+    test('findUsages returns empty for no matches', async () => {
+        indexer['templateFiles'] = [
+            { toString: () => 'file:///a.html' } as any,
+        ];
+        indexer['fileContentCache'].set('file:///a.html', [
+            '<div class="card">Card</div>',
+        ]);
+
+        const usages = await indexer.findUsages('btn');
+        assert.strictEqual(usages.length, 0);
+    });
+
+    test('findUsages uses cached content', async () => {
+        indexer['templateFiles'] = [
+            { toString: () => 'file:///cached.html' } as any,
+        ];
+        indexer['fileContentCache'].set('file:///cached.html', [
+            '<div class="hero">Hero</div>',
+        ]);
+
+        const usages = await indexer.findUsages('hero');
+        assert.strictEqual(usages.length, 1);
+        assert.strictEqual(usages[0].lineText, '<div class="hero">Hero</div>');
+    });
 });
 

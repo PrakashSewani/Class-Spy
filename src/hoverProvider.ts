@@ -1,14 +1,14 @@
 import * as vscode from 'vscode';
-import { CssIndexer, CssDefinition } from './cssIndexer';
+import { CssIndexer } from './cssIndexer';
 import { decodeTailwindClass } from './tailwindDecoder';
 
 const CLASS_ATTRS = ['class', 'className', ':class', 'v-bind:class', '[class]', '[ngClass]', 'ng-class'];
 const attrRegex = new RegExp(`(?:^|\\s)(?:${CLASS_ATTRS.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\s*=\\s*$`, 'i');
 const jsxAttrRegex = new RegExp(`(?:^|\\s)(?:${CLASS_ATTRS.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\s*=\\s*\\{\\s*$`, 'i');
-// attrNameRegex kept for future attribute-name detection without quotes
-// const attrNameRegex = new RegExp(`\\b(?:${CLASS_ATTRS.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'i');
 
-const UTILITY_FN_NAMES = ['cn', 'clsx', 'classNames'];
+function getUtilityFnNames(): string[] {
+    return vscode.workspace.getConfiguration('classSpy').get<string[]>('utilityFunctionNames', ['cn', 'clsx', 'classNames']);
+}
 
 export class CssHoverProvider implements vscode.HoverProvider {
     constructor(private indexer: CssIndexer) {}
@@ -23,34 +23,29 @@ export class CssHoverProvider implements vscode.HoverProvider {
         contents.isTrusted = true;
         contents.supportHtml = false;
 
-        const allDefinitions: CssDefinition[] = [];
-        const allTailwind: string[] = [];
+        const currentUri = document.uri.toString();
+        let hasContent = false;
 
+        const classTags = classList.map(c => `\`${c}\``).join('  ');
+        contents.appendMarkdown(`**Class Spy**  \n`);
+        contents.appendMarkdown(`${classTags}  \n\n`);
+
+        // 1. Custom CSS classes — each gets its own section
         for (const cls of classList) {
             const defs = this.indexer.getDefinitions(cls);
-            if (defs) {
-                allDefinitions.push(...defs);
+
+            if (!defs || defs.length === 0) {
+                continue;
             }
-            const tw = decodeTailwindClass(cls);
-            if (tw) {
-                allTailwind.push(tw);
+
+            if (hasContent) {
+                contents.appendMarkdown(`---  \n\n`);
             }
-        }
 
-        let hasContent = false;
-        const currentUri = document.uri.toString();
+            contents.appendMarkdown(`#### 📐 \`${cls}\`  \n\n`);
 
-        // Summary header
-        const classTags = classList.map(c => `\`${c}\``).join(', ');
-        contents.appendMarkdown(`## CSS Class Hover  \n`);
-        contents.appendMarkdown(`**Classes:** ${classTags}  \n\n`);
-        contents.appendMarkdown(`---  \n\n`);
-
-        // 1. CSS definitions (deduplicated by exact text+uri)
-        if (allDefinitions.length > 0) {
-            hasContent = true;
             const seen = new Set<string>();
-            const uniqueDefs = allDefinitions.filter(d => {
+            const uniqueDefs = defs.filter(d => {
                 const key = `${d.uri}::${d.startLine}:${d.startChar}-${d.endLine}:${d.endChar}`;
                 if (seen.has(key)) return false;
                 seen.add(key);
@@ -63,8 +58,6 @@ export class CssHoverProvider implements vscode.HoverProvider {
                 if (aSame !== bSame) return aSame - bSame;
                 return a.uri.localeCompare(b.uri);
             });
-
-            contents.appendMarkdown(`### CSS Definitions  \n\n`);
 
             for (let i = 0; i < sorted.length; i++) {
                 const def = sorted[i];
@@ -85,25 +78,52 @@ export class CssHoverProvider implements vscode.HoverProvider {
                     contents.appendMarkdown(`\n\n---\n\n`);
                 }
 
-                contents.appendMarkdown(`**Selector:** \`${def.selector}\`  \n`);
-                contents.appendMarkdown(`*${locationBadge}* &nbsp; ${openLink} &bull; ${editLink}  \n\n`);
+                contents.appendMarkdown(`*${locationBadge}* &nbsp; ${openLink} &bull; ${editLink}  \n`);
                 contents.appendCodeblock(def.text, 'css');
             }
-        }
 
-        // 2. Combined Tailwind styles
-        if (allTailwind.length > 0) {
-            if (hasContent) {
-                contents.appendMarkdown(`\n\n---\n\n`);
-            }
             hasContent = true;
-
-            const combined = allTailwind.join('\n');
-            contents.appendMarkdown(`### Tailwind Generated Styles  \n\n`);
-            contents.appendCodeblock(combined, 'css');
         }
 
-        if (!hasContent) {
+        // 2. All Tailwind classes — combined into one block
+        const tailwindStyles: string[] = [];
+        for (const cls of classList) {
+            const tw = decodeTailwindClass(cls);
+            if (tw) {
+                tailwindStyles.push(tw);
+            }
+        }
+
+        if (tailwindStyles.length > 0) {
+            if (hasContent) {
+                contents.appendMarkdown(`---  \n\n`);
+            }
+            contents.appendMarkdown(`#### ⚡ Tailwind  \n\n`);
+            contents.appendCodeblock(tailwindStyles.join('\n'), 'css');
+            hasContent = true;
+        }
+
+        // 3. Show unknown/unused classes
+        const unknownClasses: string[] = [];
+        for (const cls of classList) {
+            const hasDef = this.indexer.getDefinitions(cls).length > 0;
+            const isTailwind = decodeTailwindClass(cls) !== undefined;
+            if (!hasDef && !isTailwind) {
+                unknownClasses.push(cls);
+            }
+        }
+
+        if (unknownClasses.length > 0) {
+            if (hasContent) {
+                contents.appendMarkdown(`---  \n\n`);
+            }
+            contents.appendMarkdown(`#### ❓ No CSS found  \n\n`);
+            const tags = unknownClasses.map(c => `\`${c}\``).join('  ');
+            contents.appendMarkdown(`${tags}  \n`);
+            contents.appendMarkdown(`\n*These classes have no CSS definitions in the workspace and are not Tailwind utilities.*  \n`);
+        }
+
+        if (!hasContent && unknownClasses.length === 0) {
             return undefined;
         }
 
@@ -114,13 +134,11 @@ export class CssHoverProvider implements vscode.HoverProvider {
         const text = document.getText();
         const offset = document.offsetAt(position);
 
-        // First try: inside a string literal for class/className/:class etc.
         const fromAttr = this.extractFromAttribute(text, offset, document);
         if (fromAttr) {
             return fromAttr;
         }
 
-        // Second try: inside cn(), clsx(), classNames() calls
         const fromFn = this.extractFromUtilityFn(text, offset, document);
         if (fromFn) {
             return fromFn;
@@ -133,9 +151,6 @@ export class CssHoverProvider implements vscode.HoverProvider {
         const quotes = ['"', "'", '`'];
         const candidates: { char: string; pos: number }[] = [];
 
-        // Gather every quote to the left of the cursor so we can find the
-        // actual enclosing one (needed when template literals contain inner
-        // quoted strings like `${cond ? 'a' : 'b'}`).
         for (let i = offset - 1; i >= 0; i--) {
             if (quotes.includes(text[i])) {
                 candidates.push({ char: text[i], pos: i });
@@ -154,8 +169,6 @@ export class CssHoverProvider implements vscode.HoverProvider {
                 continue;
             }
 
-            // Find matching closing quote. For backticks we must skip ${…}
-            // interpolations so we don't land on an inner quoted character.
             let endPos = -1;
             if (candidate.char === '`') {
                 let braceDepth = 0;
@@ -199,7 +212,7 @@ export class CssHoverProvider implements vscode.HoverProvider {
 
         let fnName: string | null = null;
         let fnStart = -1;
-        for (const name of UTILITY_FN_NAMES) {
+        for (const name of getUtilityFnNames()) {
             const regex = new RegExp(`\\b${name}\\s*\\(`, 'g');
             let match: RegExpExecArray | null;
             while ((match = regex.exec(beforeCursor)) !== null) {
@@ -273,8 +286,6 @@ export class CssHoverProvider implements vscode.HoverProvider {
             return this.splitClasses(value);
         }
 
-        // Template literal: skip ${...} interpolations, but extract quoted
-        // string literals found inside them as a best-effort.
         const classes: string[] = [];
         let currentSegment = '';
         let braceDepth = 0;
@@ -285,7 +296,7 @@ export class CssHoverProvider implements vscode.HoverProvider {
             if (!inInterpolation && char === '$' && i + 1 < value.length && value[i + 1] === '{') {
                 inInterpolation = true;
                 braceDepth = 1;
-                i++; // skip '{'
+                i++;
                 classes.push(...this.splitClasses(currentSegment));
                 currentSegment = '';
             } else if (inInterpolation) {
@@ -295,7 +306,6 @@ export class CssHoverProvider implements vscode.HoverProvider {
                     braceDepth--;
                 }
                 if (braceDepth === 0) {
-                    // End of interpolation — best-effort quoted strings inside it
                     classes.push(...this.extractStringLiteralsFromInterpolation(currentSegment));
                     currentSegment = '';
                     inInterpolation = false;
@@ -312,7 +322,6 @@ export class CssHoverProvider implements vscode.HoverProvider {
     }
 
     private extractStringLiteralsFromInterpolation(text: string): string[] {
-        // Simple best-effort: find '...' and "..." inside the interpolation block.
         const classes: string[] = [];
         const regex = /['"`]([^'"`\s]+)['"`]/g;
         let match: RegExpExecArray | null;

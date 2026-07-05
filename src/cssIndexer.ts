@@ -6,7 +6,7 @@ import * as postcssSass from 'postcss-sass';
 
 export interface CssDefinition {
     uri: string;
-    line: number; // 0-based start line (for display)
+    line: number;
     startLine: number;
     startChar: number;
     endLine: number;
@@ -25,6 +25,16 @@ export class CssIndexer {
     private index = new Map<string, CssDefinition[]>();
     private watchers: vscode.FileSystemWatcher[] = [];
     private templateFiles: vscode.Uri[] = [];
+    private fileContentCache = new Map<string, string[]>();
+    private logger: vscode.OutputChannel | undefined;
+
+    setLogger(logger: vscode.OutputChannel) {
+        this.logger = logger;
+    }
+
+    private log(message: string) {
+        this.logger?.appendLine(`[ClassSpy] ${message}`);
+    }
 
     activate(context: vscode.ExtensionContext) {
         this.refresh();
@@ -47,40 +57,54 @@ export class CssIndexer {
     async refresh() {
         this.index.clear();
         this.templateFiles = [];
-        const cssFiles = await vscode.workspace.findFiles('**/*.{css,scss,sass,less}', '**/node_modules/**');
-        const tplFiles = await vscode.workspace.findFiles('**/*.{html,htm,vue,svelte,astro,jsx,tsx}', '**/node_modules/**');
+        this.fileContentCache.clear();
+
+        const excludePatterns = vscode.workspace.getConfiguration('classSpy').get<string[]>('excludePatterns', ['**/node_modules/**']);
+        const excludeGlob = `{${excludePatterns.join(',')}}`;
+
+        const cssFiles = await vscode.workspace.findFiles('**/*.{css,scss,sass,less}', excludeGlob);
+        const tplFiles = await vscode.workspace.findFiles('**/*.{html,htm,vue,svelte,astro,jsx,tsx}', excludeGlob);
         this.templateFiles = tplFiles;
 
         const allFiles = [...cssFiles, ...tplFiles];
-        for (const uri of allFiles) {
-            await this.parseFile(uri);
+        const BATCH_SIZE = 20;
+        for (let i = 0; i < allFiles.length; i += BATCH_SIZE) {
+            const batch = allFiles.slice(i, i + BATCH_SIZE);
+            await Promise.all(batch.map(uri => this.parseFile(uri)));
         }
+        this.log(`Indexed ${allFiles.length} files`);
     }
 
-    /**
-     * Find all usages of a CSS class name across template/JSX files.
-     */
     async findUsages(className: string): Promise<ClassUsage[]> {
         const usages: ClassUsage[] = [];
         const escaped = className.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const classRegex = new RegExp(`\\b${escaped}\\b`);
 
-        for (const uri of this.templateFiles) {
+        // Use cached content when available
+        const getLines = async (uri: vscode.Uri): Promise<string[]> => {
+            const key = uri.toString();
+            const cached = this.fileContentCache.get(key);
+            if (cached) return cached;
             try {
                 const doc = await vscode.workspace.openTextDocument(uri);
-                const text = doc.getText();
-                const lines = text.split('\n');
-                for (let i = 0; i < lines.length; i++) {
-                    if (classRegex.test(lines[i])) {
-                        usages.push({
-                            uri: uri.toString(),
-                            line: i,
-                            lineText: lines[i].trim()
-                        });
-                    }
-                }
+                const lines = doc.getText().split('\n');
+                this.fileContentCache.set(key, lines);
+                return lines;
             } catch {
-                // ignore files that can't be opened
+                return [];
+            }
+        };
+
+        for (const uri of this.templateFiles) {
+            const lines = await getLines(uri);
+            for (let i = 0; i < lines.length; i++) {
+                if (classRegex.test(lines[i])) {
+                    usages.push({
+                        uri: uri.toString(),
+                        line: i,
+                        lineText: lines[i].trim()
+                    });
+                }
             }
         }
         return usages;
@@ -97,12 +121,16 @@ export class CssIndexer {
             const ext = uri.path.substring(uri.path.lastIndexOf('.')).toLowerCase();
             const isTemplate = ['.html', '.htm', '.vue', '.svelte', '.astro', '.jsx', '.tsx'].includes(ext);
 
+            // Cache template file content
+            if (isTemplate) {
+                this.fileContentCache.set(uri.toString(), text.split('\n'));
+            }
+
             this.removeFile(uri);
 
             if (!isTemplate) {
                 this.processCssText(text, uri.toString(), ext, 0);
             } else {
-                // Track template file for reverse lookup
                 const uriStr = uri.toString();
                 if (!this.templateFiles.some(f => f.toString() === uriStr)) {
                     this.templateFiles.push(uri);
@@ -124,13 +152,14 @@ export class CssIndexer {
                 }
             }
         } catch (e) {
-            // Ignore parse errors for individual files
+            this.log(`Error parsing ${uri.fsPath}: ${e}`);
         }
     }
 
     private removeFile(uri: vscode.Uri) {
         const key = uri.toString();
         this.templateFiles = this.templateFiles.filter(f => f.toString() !== key);
+        this.fileContentCache.delete(key);
         for (const [className, defs] of this.index.entries()) {
             const filtered = defs.filter(d => d.uri !== key);
             if (filtered.length === 0) {
@@ -151,7 +180,7 @@ export class CssIndexer {
                 default: root = postcss.parse(text); break;
             }
         } catch (e) {
-            // Silently ignore unparseable blocks/files
+            this.log(`Parse error in ${uri}: ${e}`);
             return;
         }
 

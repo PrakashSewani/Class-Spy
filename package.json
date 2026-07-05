@@ -43,7 +43,8 @@
     "onLanguage:typescriptreact",
     "onLanguage:vue",
     "onLanguage:svelte",
-    "onLanguage:astro"
+    "onLanguage:astro",
+    "onLanguage:angular"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -61,7 +62,34 @@
         "title": "Class Spy: Refresh CSS Class Index",
         "icon": "$(refresh)"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Class Spy",
+      "properties": {
+        "classSpy.utilityFunctionNames": {
+          "type": "array",
+          "default": [
+            "cn",
+            "clsx",
+            "classNames"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Custom utility function names to detect class strings in (e.g. cn(), clsx(), classNames())"
+        },
+        "classSpy.excludePatterns": {
+          "type": "array",
+          "default": [
+            "**/node_modules/**"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Glob patterns to exclude from CSS indexing"
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
@@ -73,7 +101,7 @@
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
-    "@types/node": "18.x",
+    "@types/node": "^20.19.43",
     "@types/vscode": "^1.74.0",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",

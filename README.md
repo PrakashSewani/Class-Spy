@@ -13,9 +13,10 @@
 
 **Class Spy** turns your `class` and `className` attributes into interactive CSS explorers. Hover over any class string in your code and instantly see:
 
-1. **Where the CSS is defined** — file name, line number, and the full rule
-2. **What Tailwind generates** — decoded utility classes shown as plain CSS
-3. **One-click navigation** — jump directly to the source file to edit
+1. **Where the CSS is defined** — each custom class gets its own section with file name and full rule
+2. **What Tailwind generates** — all Tailwind utilities combined into one decoded CSS block
+3. **Unknown classes flagged** — classes with no CSS definition and no Tailwind match are highlighted as unused
+4. **One-click navigation** — jump directly to the source file to edit
 
 No more switching between files, no more "where did I define this style?", no more memorizing Tailwind scales.
 
@@ -42,11 +43,15 @@ No more switching between files, no more "where did I define this style?", no mo
 | Feature | Description |
 |---------|-------------|
 | **Hover Reveal** | Hover over any `className="..."`, `class="..."`, `:class`, `[ngClass]`, or `cn()` / `clsx()` call to instantly see all matching CSS definitions. |
-| **Tailwind Decoder** | Automatically decodes Tailwind utility classes (`bg-red-500`, `p-4`, `flex`) into their generated CSS equivalents and combines them into a single output block. |
+| **Tailwind Decoder** | Automatically decodes Tailwind utility classes (`bg-red-500`, `p-4`, `flex`) into their generated CSS equivalents, combined into a single block. |
+| **Unknown Class Detection** | Classes with no CSS definition in the workspace and no Tailwind match are flagged with a `❓ No CSS found` section. |
+| **Grouped Output** | Custom CSS classes each get their own section. All Tailwind classes are combined into one `⚡ Tailwind` block for clean, scannable output. |
 | **Workspace-wide Indexing** | Scans your entire workspace for `.css`, `.scss`, `.sass`, `.less`, and inline `<style>` blocks in `.vue`, `.svelte`, `.astro`, `.html`, `.jsx`, `.tsx`. |
 | **Clickable References** | Every found definition includes a clickable link to its file and line number, opening in a **new tab** for quick navigation. |
 | **Edit in Place** | Click **Edit** next to any CSS rule to open the source file with the rule **auto-selected** — modify and save directly. |
 | **Live Updates** | File watchers keep the CSS index updated automatically as you add, modify, or delete styles. |
+| **Reverse Lookup** | Hover over a class selector in CSS/SCSS/SASS/LESS files to see all template files where that class is used. |
+| **Configurable** | Customize utility function names and exclude patterns via VS Code settings. |
 
 ---
 
@@ -61,7 +66,7 @@ Search for **"Class Spy"** in the Extensions panel (`Ctrl+Shift+X` / `Cmd+Shift+
 Download the latest `.vsix` from the [Releases](https://github.com/PrakashSewani/Class-Spy/releases) page, then run:
 
 ```bash
-code --install-extension class-spy-0.0.2.vsix
+code --install-extension class-spy-1.0.0.vsix
 ```
 
 ---
@@ -77,18 +82,92 @@ code --install-extension class-spy-0.0.2.vsix
 
 Hover anywhere inside `"flex p-4 bg-red-500 text-white"` and you will see:
 
-- **CSS Definitions**: All `.flex`, `.p-4`, `.bg-red-500`, `.text-white` rules found across your workspace, with file paths and line numbers.
-- **Tailwind Generated Styles**: A combined CSS block showing exactly what Tailwind generates for those utilities.
+```
+**Class Spy**
+`flex`  `p-4`  `bg-red-500`  `text-white`
 
-### 2. Open a definition
+---
+
+#### ⚡ Tailwind
+
+```css
+display: flex;
+padding: 16px;
+background-color: #ef4444;
+color: #ffffff;
+```
+```
+
+If you have custom CSS classes mixed in, each gets its own `📐` section:
+
+```html
+<div class="container flex p-4">
+```
+
+```
+**Class Spy**
+`container`  `flex`  `p-4`
+
+---
+
+#### 📐 `container`
+*styles.css* | [Open] [Edit]
+
+```css
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+```
+
+---
+
+#### ⚡ Tailwind
+
+```css
+display: flex;
+padding: 16px;
+```
+
+### 2. Unknown classes are flagged
+
+If a class has no CSS definition and is not a Tailwind utility, it appears in a `❓ No CSS found` section:
+
+```html
+<div class="container typo-class flex">
+```
+
+```
+**Class Spy**
+`container`  `typo-class`  `flex`
+
+---
+
+#### 📐 `container`
+...
+
+---
+
+#### ⚡ Tailwind
+display: flex;
+
+---
+
+#### ❓ No CSS found
+`typo-class`
+
+*These classes have no CSS definitions in the workspace and are not Tailwind utilities.*
+```
+
+### 3. Open a definition
 
 Click **Open `styles.css:12`** to jump to the rule in a new editor tab.
 
-### 3. Edit a rule
+### 4. Edit a rule
 
 Click **Edit** next to any definition. The source file opens in a split tab with the exact rule highlighted. Modify it and save with `Ctrl+S`.
 
-### 4. Template literal & dynamic class support
+### 5. Template literal & dynamic class support
 
 Works inside JSX/TSX template literals and interpolations:
 
@@ -102,9 +181,9 @@ Works inside JSX/TSX template literals and interpolations:
 
 Static classes are always shown. Quoted string literals inside `${…}` blocks are extracted as a best-effort, so you still see CSS definitions and Tailwind decoding for conditional classes.
 
-### 5. Utility function support
+### 6. Utility function support
 
-Works inside `cn()`, `clsx()`, and `classNames()` calls:
+Works inside `cn()`, `clsx()`, and `classNames()` calls (configurable — see [Settings](#settings)):
 
 ```tsx
 // shadcn/ui, Radix, etc.
@@ -134,6 +213,17 @@ Works inside `cn()`, `clsx()`, and `classNames()` calls:
 
 ---
 
+## Settings
+
+Class Spy can be configured via VS Code settings (`Ctrl+,` → search "Class Spy"):
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `classSpy.utilityFunctionNames` | `string[]` | `["cn", "clsx", "classNames"]` | Utility function names to detect class strings in. Add your own (e.g. `"tv"`, `"tw"`) if you use a custom class merging function. |
+| `classSpy.excludePatterns` | `string[]` | `["**/node_modules/**"]` | Glob patterns to exclude from CSS indexing. Add patterns like `"**/dist/**"` or `"**/.next/**"` to skip generated files. |
+
+---
+
 ## Test Suite
 
 Class Spy includes a comprehensive test suite covering all core modules.
@@ -151,8 +241,9 @@ npm test
 | Module | Tests | Coverage |
 |--------|-------|----------|
 | **Tailwind Decoder** | 50+ utility classes decoded, arbitrary value syntax (`[...]`), invalid class handling | >90% |
-| **CSS Indexer** | Selector parsing (simple & compound), inline `<style>` extraction, deduplication, file watcher updates | >85% |
-| **Hover Provider** | `class` / `className` / `cn()` extraction, combined output formatting, edge cases | >80% |
+| **CSS Indexer** | Selector parsing (simple & compound), inline `<style>` extraction, deduplication, file watcher updates, `findUsages` caching | >85% |
+| **Hover Provider** | `class` / `className` / `cn()` extraction, grouped output (custom sections + combined Tailwind), unknown class detection, edge cases | >80% |
+| **CSS Usage Hover Provider** | Reverse lookup in CSS files, file grouping, line deduplication, truncation | >75% |
 | **Extension** | Command registration, integration smoke tests | >75% |
 
 ---
