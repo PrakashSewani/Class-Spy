@@ -118,7 +118,7 @@ suite('cssUsageHoverProvider', () => {
         assert.ok(hover);
         const contents = Array.isArray(hover!.contents) ? hover!.contents[0] : hover!.contents;
         const markdown = contents as vscode.MarkdownString;
-        assert.ok(markdown.value.includes('2 files'), 'Should report 2 files');
+        assert.ok(markdown.value.includes('**2**'), 'Should report 2 files');
     });
 
     test('deduplicates lines within the same file', async () => {
