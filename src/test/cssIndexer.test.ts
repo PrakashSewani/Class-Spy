@@ -142,7 +142,7 @@ suite('cssIndexer', () => {
         ];
         indexer['fileContentCache'].set('file:///a.html', [
             '<div class="btn">Click</div>',
-            '<span class="btn-primary">Primary</span>',
+            '<span class="card-item">Primary</span>',
         ]);
         indexer['fileContentCache'].set('file:///b.html', [
             '<button class="btn">Submit</button>',

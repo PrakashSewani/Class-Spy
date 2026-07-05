@@ -5,7 +5,12 @@ import { CssIndexer } from '../cssIndexer';
 
 function createMockDocument(content: string, languageId = 'css', uri = 'file:///test.css'): vscode.TextDocument {
     return {
-        getText: () => content,
+        getText: (range?: vscode.Range) => {
+            if (!range) return content;
+            const lines = content.split('\n');
+            const startLine = lines[range.start.line] || '';
+            return startLine.substring(range.start.character, range.end.character);
+        },
         languageId,
         uri: { toString: () => uri } as any,
         offsetAt: (pos: vscode.Position) => {

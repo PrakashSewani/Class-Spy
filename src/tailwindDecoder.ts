@@ -317,9 +317,9 @@ const handlers: Record<string, Handler> = {
             if (p[2] === 'full') return multiProp(props, '100%');
             const v = getSize(joinRest(p, 2)); if (v) return multiProp(props, v);
         }
-        if (p[1] === 'auto') return multiProp('top,right,bottom,left', 'auto');
-        if (p[1] === 'full') return multiProp('top,right,bottom,left', '100%');
-        const v = getSize(joinRest(p, 1)); if (v) return multiProp('top,right,bottom,left', v);
+        if (p[1] === 'auto') return 'inset: auto;';
+        if (p[1] === 'full') return 'inset: 100%;';
+        const v = getSize(joinRest(p, 1)); if (v) return `inset: ${v};`;
         return undefined;
     },
 
