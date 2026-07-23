@@ -59,7 +59,15 @@ export class CssIndexer {
         this.templateFiles = [];
         this.fileContentCache.clear();
 
-        const excludePatterns = vscode.workspace.getConfiguration('classSpy').get<string[]>('excludePatterns', ['**/node_modules/**']);
+        const excludePatterns = vscode.workspace.getConfiguration('classSpy').get<string[]>('excludePatterns', [
+            '**/node_modules/**',
+            '**/dist/**',
+            '**/build/**',
+            '**/.next/**',
+            '**/out/**',
+            '**/.turbo/**',
+            '**/coverage/**'
+        ]);
         const excludeGlob = `{${excludePatterns.join(',')}}`;
 
         const cssFiles = await vscode.workspace.findFiles('**/*.{css,scss,sass,less}', excludeGlob);
@@ -77,10 +85,10 @@ export class CssIndexer {
 
     async findUsages(className: string): Promise<ClassUsage[]> {
         const usages: ClassUsage[] = [];
-        const escaped = className.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const classRegex = new RegExp(`\\b${escaped}\\b`);
-
-        // Use cached content when available
+        const utilityNames = vscode.workspace.getConfiguration('classSpy').get<string[]>(
+            'utilityFunctionNames',
+            ['cn', 'clsx', 'classNames']
+        );
         const getLines = async (uri: vscode.Uri): Promise<string[]> => {
             const key = uri.toString();
             const cached = this.fileContentCache.get(key);
@@ -98,7 +106,7 @@ export class CssIndexer {
         for (const uri of this.templateFiles) {
             const lines = await getLines(uri);
             for (let i = 0; i < lines.length; i++) {
-                if (classRegex.test(lines[i])) {
+                if (lineHasClassUsage(lines[i], className, utilityNames)) {
                     usages.push({
                         uri: uri.toString(),
                         line: i,
@@ -267,6 +275,25 @@ export class CssIndexer {
             this.index.set(cls, defs);
         });
     }
+}
+
+const CLASS_ATTR_USAGE = /(?:class|className|:class|v-bind:class|\[class\]|\[ngClass\]|ng-class)\s*=/i;
+
+function lineHasClassUsage(line: string, className: string, utilityNames: string[]): boolean {
+    const escaped = className.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!new RegExp(`\\b${escaped}\\b`).test(line)) {
+        return false;
+    }
+    if (CLASS_ATTR_USAGE.test(line)) {
+        return true;
+    }
+    for (const name of utilityNames) {
+        const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (new RegExp(`\\b${escapedName}\\s*\\(`).test(line)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function splitSelectors(selector: string): string[] {

@@ -55,6 +55,7 @@ No more switching between files, no more "where did I define this style?", no mo
 | **Reverse Lookup** | Hover over a class selector in CSS/SCSS/SASS/LESS files to see all template files where that class is used. |
 | **SCSS `&` Resolution** | Nested selectors using `&` are expanded so `&__title`, `&.active`, `&:hover`, and descendant nesting resolve to their final class names. |
 | **Create Missing Definitions** | Undefined classes show a hover link; use `Ctrl+.` (Quick Fix) to insert a rule into an imported stylesheet. |
+| **Go to Definition** | Press `F12` on a class to jump to its CSS/SCSS definition(s). Prefers imported stylesheets when multiple matches exist. |
 | **Configurable** | Customize utility function names and exclude patterns via VS Code settings. |
 
 ---
@@ -240,6 +241,10 @@ Hovering `btn-primary` and choosing **Define** appends to `button.scss`:
 }
 ```
 
+### 9. Go to Definition
+
+Place the cursor on a class name and press `F12` (or right-click → **Go to Definition**). Class Spy opens the matching CSS/SCSS rule. When multiple definitions exist, results from the current file and imported stylesheets appear first.
+
 ---
 
 ## Supported Languages & Frameworks
@@ -270,7 +275,7 @@ Class Spy can be configured via VS Code settings (`Ctrl+,` → search "Class Spy
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `classSpy.utilityFunctionNames` | `string[]` | `["cn", "clsx", "classNames"]` | Utility function names to detect class strings in. Add your own (e.g. `"tv"`, `"tw"`) if you use a custom class merging function. |
-| `classSpy.excludePatterns` | `string[]` | `["**/node_modules/**"]` | Glob patterns to exclude from CSS indexing. Add patterns like `"**/dist/**"` or `"**/.next/**"` to skip generated files. |
+| `classSpy.excludePatterns` | `string[]` | `["**/node_modules/**", "**/dist/**", "**/build/**", "**/.next/**", "**/out/**", "**/.turbo/**", "**/coverage/**"]` | Glob patterns to exclude from CSS indexing. |
 
 ---
 

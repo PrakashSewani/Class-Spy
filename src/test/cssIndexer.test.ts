@@ -231,5 +231,32 @@ suite('cssIndexer', () => {
         assert.strictEqual(usages.length, 1);
         assert.strictEqual(usages[0].lineText, '<div class="hero">Hero</div>');
     });
+
+    test('findUsages ignores class names outside class attributes', async () => {
+        indexer['templateFiles'] = [
+            { toString: () => 'file:///a.html' } as any,
+        ];
+        indexer['fileContentCache'].set('file:///a.html', [
+            '<!-- btn is mentioned in a comment -->',
+            '<div id="btn">Not a class</div>',
+            '<button class="btn">Real usage</button>',
+        ]);
+
+        const usages = await indexer.findUsages('btn');
+        assert.strictEqual(usages.length, 1);
+        assert.ok(usages[0].lineText.includes('class="btn"'));
+    });
+
+    test('findUsages matches cn() utility calls', async () => {
+        indexer['templateFiles'] = [
+            { toString: () => 'file:///a.tsx' } as any,
+        ];
+        indexer['fileContentCache'].set('file:///a.tsx', [
+            'const x = cn("btn primary");',
+        ]);
+
+        const usages = await indexer.findUsages('btn');
+        assert.strictEqual(usages.length, 1);
+    });
 });
 

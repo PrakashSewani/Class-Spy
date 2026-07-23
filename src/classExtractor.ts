@@ -25,6 +25,34 @@ export function extractClassList(document: vscode.TextDocument, position: vscode
     return undefined;
 }
 
+/**
+ * Returns the specific class token under the cursor, or undefined if none.
+ */
+export function extractClassAtPosition(document: vscode.TextDocument, position: vscode.Position): string | undefined {
+    const classList = extractClassList(document, position);
+    if (!classList || classList.length === 0) {
+        return undefined;
+    }
+
+    const wordRange = document.getWordRangeAtPosition(position, /[a-zA-Z0-9_:/[\]%-]+/);
+    if (wordRange) {
+        const word = document.getText(wordRange);
+        if (classList.includes(word)) {
+            return word;
+        }
+        const match = classList.find(c => c === word || c.startsWith(word) || word.startsWith(c));
+        if (match) {
+            return match;
+        }
+    }
+
+    if (classList.length === 1) {
+        return classList[0];
+    }
+
+    return undefined;
+}
+
 function extractFromAttribute(text: string, offset: number, document: vscode.TextDocument): string[] | undefined {
     const quotes = ['"', "'", '`'];
     const candidates: { char: string; pos: number }[] = [];

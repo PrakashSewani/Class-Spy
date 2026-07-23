@@ -2,6 +2,16 @@
 
 All notable changes to the "Class Spy" extension will be documented in this file.
 
+## [1.4.0] - 2026-07-23
+
+### Added
+- **Go to Definition (`F12`)** — jump from a class in HTML/JSX/TSX/Vue/Svelte/Astro templates to its CSS/SCSS rule location(s).
+
+### Changed
+- **Import-aware definition sorting** — hover and go-to-definition prefer same-file rules, then stylesheets imported by the current file, then the rest of the workspace.
+- **Smarter reverse lookup** — usage search only matches class tokens inside `class`/`className` attributes or `cn()`/`clsx()`/`classNames()` calls (reduces false positives from comments and ids).
+- **Broader default exclude patterns** — skip `dist`, `build`, `.next`, `out`, `.turbo`, and `coverage` in addition to `node_modules`.
+
 ## [1.3.0] - 2026-07-23
 
 ### Added

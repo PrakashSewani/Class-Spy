@@ -3,6 +3,7 @@ import { CssIndexer } from './cssIndexer';
 import { decodeTailwindClass } from './tailwindDecoder';
 import { extractClassList } from './classExtractor';
 import { findImportedStylesheets } from './importResolver';
+import { sortDefinitionsByRelevance } from './definitionSort';
 
 export class CssHoverProvider implements vscode.HoverProvider {
     constructor(private indexer: CssIndexer) {}
@@ -46,12 +47,7 @@ export class CssHoverProvider implements vscode.HoverProvider {
                 return true;
             });
 
-            const sorted = uniqueDefs.sort((a, b) => {
-                const aSame = a.uri === currentUri ? -1 : 0;
-                const bSame = b.uri === currentUri ? -1 : 0;
-                if (aSame !== bSame) return aSame - bSame;
-                return a.uri.localeCompare(b.uri);
-            });
+            const sorted = sortDefinitionsByRelevance(uniqueDefs, document);
 
             for (let i = 0; i < sorted.length; i++) {
                 const def = sorted[i];

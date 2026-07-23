@@ -4,6 +4,7 @@ import { CssHoverProvider } from './hoverProvider';
 import { CssUsageHoverProvider } from './cssUsageHoverProvider';
 import { CreateClassCodeActionProvider } from './createClassCodeActionProvider';
 import { createClassDefinition } from './createClassCommand';
+import { CssDefinitionProvider } from './definitionProvider';
 
 export function activate(context: vscode.ExtensionContext) {
     const outputChannel = vscode.window.createOutputChannel('Class Spy');
@@ -41,6 +42,11 @@ export function activate(context: vscode.ExtensionContext) {
     const codeActionProvider = new CreateClassCodeActionProvider(indexer);
     context.subscriptions.push(
         vscode.languages.registerCodeActionsProvider(selector, codeActionProvider)
+    );
+
+    const definitionProvider = new CssDefinitionProvider(indexer);
+    context.subscriptions.push(
+        vscode.languages.registerDefinitionProvider(selector, definitionProvider)
     );
 
     const cssSelector: vscode.DocumentSelector = [
