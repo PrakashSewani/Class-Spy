@@ -7,7 +7,7 @@ function createMockDocument(content: string, languageId = 'html'): vscode.TextDo
     return {
         getText: () => content,
         languageId,
-        uri: { toString: () => 'file:///test.html' } as any,
+        uri: vscode.Uri.parse('file:///test.html'),
         offsetAt: (pos: vscode.Position) => {
             const lines = content.split('\n');
             let offset = 0;
@@ -274,6 +274,21 @@ suite('hoverProvider', () => {
         const contents = Array.isArray(hover!.contents) ? hover!.contents[0] : hover!.contents;
         const markdown = contents as vscode.MarkdownString;
         assert.ok(markdown.value.includes('flex'));
+    });
+
+    test('offers create-definition link for unknown class with imported stylesheet', async () => {
+        const content = `import './styles.scss';<div class="unknown-class"></div>`;
+        const doc = createMockDocument(content, 'typescript');
+        const hover = await provider.provideHover(
+            doc,
+            new vscode.Position(0, 38),
+            new vscode.CancellationTokenSource().token
+        );
+
+        assert.ok(hover);
+        const contents = Array.isArray(hover!.contents) ? hover!.contents[0] : hover!.contents;
+        const markdown = contents as vscode.MarkdownString;
+        assert.ok(markdown.value.includes('Define `.unknown-class`'), 'Should offer create-definition link');
     });
 
     test('handles backtick string without interpolation like regular quotes', async () => {

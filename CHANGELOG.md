@@ -2,6 +2,17 @@
 
 All notable changes to the "Class Spy" extension will be documented in this file.
 
+## [1.3.0] - 2026-07-23
+
+### Added
+- **SCSS `&` nesting resolution** — nested selectors are expanded so BEM suffixes (`&__title`), modifiers (`&.active`), pseudo-classes (`&:hover`), and descendant nesting resolve to their final class names. This fixes cases where the same bare class name exists in other files and the nested lookup failed.
+- **Create missing class definitions** — hover over an undefined class to see a `Define .my-class` link, or use the lightbulb Quick Fix (`Ctrl+.` / `Cmd+.`). Class Spy scans the current file for imported `.css`, `.scss`, `.sass`, or `.less` files and appends the new rule to the chosen stylesheet.
+- **Import resolver** — detects relative ES imports of stylesheets (`import './x.scss'`, `import styles from './x.module.css'`, `import('./x.css')`) to power the create-definition feature.
+- **Code Action provider** — Quick Fix entries for undefined, non-Tailwind classes in supported template and component files.
+
+### Changed
+- Refactored class extraction into a shared `classExtractor` module used by both the hover provider and the new code action provider.
+
 ## [1.0.0] - 2026-06-28
 
 ### Added

@@ -2,6 +2,8 @@ import * as vscode from 'vscode';
 import { CssIndexer } from './cssIndexer';
 import { CssHoverProvider } from './hoverProvider';
 import { CssUsageHoverProvider } from './cssUsageHoverProvider';
+import { CreateClassCodeActionProvider } from './createClassCodeActionProvider';
+import { createClassDefinition } from './createClassCommand';
 
 export function activate(context: vscode.ExtensionContext) {
     const outputChannel = vscode.window.createOutputChannel('Class Spy');
@@ -34,6 +36,11 @@ export function activate(context: vscode.ExtensionContext) {
 
     context.subscriptions.push(
         vscode.languages.registerHoverProvider(selector, hoverProvider)
+    );
+
+    const codeActionProvider = new CreateClassCodeActionProvider(indexer);
+    context.subscriptions.push(
+        vscode.languages.registerCodeActionsProvider(selector, codeActionProvider)
     );
 
     const cssSelector: vscode.DocumentSelector = [
@@ -100,6 +107,16 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(
         vscode.commands.registerCommand('classSpy.refreshIndex', () => {
             indexer.refresh();
+        })
+    );
+
+    context.subscriptions.push(
+        vscode.commands.registerCommand('classSpy.createClassDefinition', (
+            className: string,
+            documentUriStr?: string,
+            targetUriStr?: string
+        ) => {
+            createClassDefinition(indexer, className, documentUriStr, targetUriStr);
         })
     );
 

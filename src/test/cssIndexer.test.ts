@@ -91,6 +91,59 @@ suite('cssIndexer', () => {
         assert.ok(defs.length >= 1, 'Should index SCSS nested rules');
     });
 
+    test('resolves BEM & suffixes', () => {
+        const scss = '.card { &__title { font-size: 20px; } }';
+        indexer['processCssText'](scss, 'file:///test.scss', '.scss', 0);
+
+        const defs = indexer.getDefinitions('card__title');
+        assert.strictEqual(defs.length, 1);
+        assert.strictEqual(defs[0].selector, '.card__title');
+        assert.ok(defs[0].text.includes('&__title'));
+    });
+
+    test('resolves & modifier classes', () => {
+        const scss = '.btn { &.primary { color: blue; } }';
+        indexer['processCssText'](scss, 'file:///test.scss', '.scss', 0);
+
+        const btn = indexer.getDefinitions('btn');
+        assert.strictEqual(btn.length, 2); // .btn and .btn.primary
+        assert.ok(btn.some(d => d.selector === '.btn'));
+        assert.ok(btn.some(d => d.selector === '.btn.primary'));
+
+        const primary = indexer.getDefinitions('primary');
+        assert.strictEqual(primary.length, 1);
+        assert.strictEqual(primary[0].selector, '.btn.primary');
+    });
+
+    test('resolves nested descendant selectors without &', () => {
+        const scss = '.card { .title { font-weight: bold; } }';
+        indexer['processCssText'](scss, 'file:///test.scss', '.scss', 0);
+
+        const defs = indexer.getDefinitions('title');
+        assert.strictEqual(defs.length, 1);
+        assert.strictEqual(defs[0].selector, '.card .title');
+    });
+
+    test('resolves multiple comma parent selectors with &', () => {
+        const scss = '.a, .b { &__x { color: red; } }';
+        indexer['processCssText'](scss, 'file:///test.scss', '.scss', 0);
+
+        const ax = indexer.getDefinitions('a__x');
+        const bx = indexer.getDefinitions('b__x');
+        assert.strictEqual(ax.length, 1);
+        assert.strictEqual(bx.length, 1);
+    });
+
+    test('resolves deep nesting', () => {
+        const scss = '.card { &__body { &:hover { color: red; } } }';
+        indexer['processCssText'](scss, 'file:///test.scss', '.scss', 0);
+
+        const defs = indexer.getDefinitions('card__body');
+        assert.strictEqual(defs.length, 2); // &__body and &__body:hover
+        assert.ok(defs.some(d => d.selector === '.card__body'));
+        assert.ok(defs.some(d => d.selector === '.card__body:hover'));
+    });
+
     test('handles invalid CSS gracefully', () => {
         const badCss = 'this is not valid css !!!';
         indexer['processCssText'](badCss, 'file:///test.css', '.css', 0);

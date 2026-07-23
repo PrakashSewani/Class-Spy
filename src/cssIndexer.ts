@@ -114,7 +114,7 @@ export class CssIndexer {
         return this.index.get(className) || [];
     }
 
-    private async parseFile(uri: vscode.Uri) {
+    async parseFile(uri: vscode.Uri) {
         try {
             const doc = await vscode.workspace.openTextDocument(uri);
             const text = doc.getText();
@@ -186,41 +186,111 @@ export class CssIndexer {
 
         if (!root) return;
 
-        root.walkRules(rule => {
-            const selectors = rule.selector.split(',').map(s => s.trim());
-            const classNames = new Set<string>();
-            for (const sel of selectors) {
-                const matches = sel.match(/\.([a-zA-Z0-9_-]+)/g);
-                if (matches) {
-                    matches.forEach(m => classNames.add(m.substring(1)));
+        this.walkCssContainer(root, [], uri, baseLine);
+    }
+
+    private walkCssContainer(
+        container: postcss.Container | postcss.Document | postcss.Root,
+        parentSelectors: string[],
+        uri: string,
+        baseLine: number
+    ) {
+        const nodes = container.nodes;
+        if (!nodes) return;
+        for (const child of nodes) {
+            if (child.type === 'rule') {
+                const rule = child as postcss.Rule;
+                const resolvedSelectors = this.resolveRuleSelectors(rule, parentSelectors);
+                this.indexRule(rule, resolvedSelectors, uri, baseLine);
+                this.walkCssContainer(rule, resolvedSelectors, uri, baseLine);
+            } else if (child.type === 'atrule') {
+                this.walkCssContainer(child as postcss.AtRule, parentSelectors, uri, baseLine);
+            } else if (child.type === 'root') {
+                this.walkCssContainer(child as postcss.Root, parentSelectors, uri, baseLine);
+            }
+        }
+    }
+
+    private resolveRuleSelectors(rule: postcss.Rule, parentSelectors: string[]): string[] {
+        const rawParts = splitSelectors(rule.selector);
+        if (parentSelectors.length === 0) {
+            return rawParts;
+        }
+
+        const resolved: string[] = [];
+        for (const part of rawParts) {
+            if (part.includes('&')) {
+                for (const parent of parentSelectors) {
+                    resolved.push(replaceAmpersand(parent, part));
+                }
+            } else {
+                for (const parent of parentSelectors) {
+                    resolved.push(`${parent} ${part}`);
                 }
             }
+        }
+        return resolved;
+    }
 
-            if (classNames.size === 0) return;
+    private indexRule(rule: postcss.Rule, resolvedSelectors: string[], uri: string, baseLine: number) {
+        const classNames = new Set<string>();
+        for (const sel of resolvedSelectors) {
+            const matches = sel.match(/\.([a-zA-Z0-9_-]+)/g);
+            if (matches) {
+                matches.forEach(m => classNames.add(m.substring(1)));
+            }
+        }
 
-            const start = rule.source?.start;
-            const end = rule.source?.end;
-            const startLine = (start?.line ?? 1) - 1 + baseLine;
-            const startChar = (start?.column ?? 1) - 1;
-            const endLine = (end?.line ?? 1) - 1 + baseLine;
-            const endChar = (end?.column ?? 1) - 1;
-            const line = startLine;
-            const ruleText = rule.toString();
+        if (classNames.size === 0) return;
 
-            classNames.forEach(cls => {
-                const defs = this.index.get(cls) || [];
-                defs.push({
-                    uri,
-                    line,
-                    startLine,
-                    startChar,
-                    endLine,
-                    endChar,
-                    selector: rule.selector,
-                    text: ruleText
-                });
-                this.index.set(cls, defs);
+        const start = rule.source?.start;
+        const end = rule.source?.end;
+        const startLine = (start?.line ?? 1) - 1 + baseLine;
+        const startChar = (start?.column ?? 1) - 1;
+        const endLine = (end?.line ?? 1) - 1 + baseLine;
+        const endChar = (end?.column ?? 1) - 1;
+        const line = startLine;
+        const ruleText = rule.toString();
+
+        classNames.forEach(cls => {
+            const defs = this.index.get(cls) || [];
+            defs.push({
+                uri,
+                line,
+                startLine,
+                startChar,
+                endLine,
+                endChar,
+                selector: resolvedSelectors.join(', '),
+                text: ruleText
             });
+            this.index.set(cls, defs);
         });
     }
+}
+
+function splitSelectors(selector: string): string[] {
+    const parts: string[] = [];
+    let depth = 0;
+    let current = '';
+    for (const ch of selector) {
+        if (ch === '(' || ch === '[') {
+            depth++;
+        } else if (ch === ')' || ch === ']') {
+            if (depth > 0) { depth--; }
+        } else if (ch === ',' && depth === 0) {
+            parts.push(current.trim());
+            current = '';
+            continue;
+        }
+        current += ch;
+    }
+    if (current.trim()) {
+        parts.push(current.trim());
+    }
+    return parts;
+}
+
+function replaceAmpersand(parent: string, selector: string): string {
+    return selector.replace(/&/g, parent);
 }

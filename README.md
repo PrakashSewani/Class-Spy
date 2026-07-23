@@ -15,8 +15,10 @@
 
 1. **Where the CSS is defined** — each custom class gets its own section with file name and full rule
 2. **What Tailwind generates** — all Tailwind utilities combined into one decoded CSS block
-3. **Unknown classes flagged** — classes with no CSS definition and no Tailwind match are highlighted as unused
-4. **One-click navigation** — jump directly to the source file to edit
+3. **SCSS `&` nesting resolved** — BEM suffixes (`&__title`), modifiers (`&.active`), and pseudo-classes (`&:hover`) are expanded to their real class names
+4. **Unknown classes flagged** — classes with no CSS definition and no Tailwind match are highlighted as unused
+5. **Create missing definitions** — click a hover link or use the lightbulb Quick Fix to add a new rule to a stylesheet already imported in the file
+6. **One-click navigation** — jump directly to the source file to edit
 
 No more switching between files, no more "where did I define this style?", no more memorizing Tailwind scales.
 
@@ -51,6 +53,8 @@ No more switching between files, no more "where did I define this style?", no mo
 | **Edit in Place** | Click **Edit** next to any CSS rule to open the source file with the rule **auto-selected** — modify and save directly. |
 | **Live Updates** | File watchers keep the CSS index updated automatically as you add, modify, or delete styles. |
 | **Reverse Lookup** | Hover over a class selector in CSS/SCSS/SASS/LESS files to see all template files where that class is used. |
+| **SCSS `&` Resolution** | Nested selectors using `&` are expanded so `&__title`, `&.active`, `&:hover`, and descendant nesting resolve to their final class names. |
+| **Create Missing Definitions** | Undefined classes show a hover link; use `Ctrl+.` (Quick Fix) to insert a rule into an imported stylesheet. |
 | **Configurable** | Customize utility function names and exclude patterns via VS Code settings. |
 
 ---
@@ -190,6 +194,52 @@ Works inside `cn()`, `clsx()`, and `classNames()` calls (configurable — see [S
 <div className={cn("flex p-4", isActive && "bg-blue-600")}>
 ```
 
+### 7. SCSS nesting with `&`
+
+Class Spy expands nested SCSS/SASS/LESS selectors so hovering over the final class name finds the right rule, even when the same bare name exists in other files.
+
+```scss
+// styles.scss
+.card {
+  &__title { font-size: 1.2rem; }
+  &.active { opacity: 1; }
+  &:hover { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+}
+```
+
+```tsx
+// Component.tsx
+<div className="card__title">Title</div>
+```
+
+Hovering `card__title` shows the `&__title` rule, and hovering `active` shows the `&.active` rule — no collisions with unrelated `.title` or `.active` classes elsewhere.
+
+### 8. Create missing class definitions
+
+If a class has no CSS definition, Class Spy offers two ways to add it:
+
+1. **Hover link** — in the `❓ No CSS found` section, click **Define `.my-class`**.
+2. **Quick Fix** — place the cursor on the class and press `Ctrl+.` / `Cmd+.` to choose **Define `.my-class` in imported stylesheet**.
+
+The extension scans the current file for relative `import './...scss'`, `import styles from './...module.css'`, or `import('./...css')` statements, lets you pick one, and appends the rule with the cursor ready inside the new block.
+
+```tsx
+// Button.tsx
+import './button.scss';
+
+export function Button() {
+  return <button className="btn-primary">Click</button>;
+}
+```
+
+Hovering `btn-primary` and choosing **Define** appends to `button.scss`:
+
+```scss
+.btn-primary {
+
+}
+```
+
 ---
 
 ## Supported Languages & Frameworks
@@ -241,8 +291,9 @@ npm test
 | Module | Tests | Coverage |
 |--------|-------|----------|
 | **Tailwind Decoder** | 50+ utility classes decoded, arbitrary value syntax (`[...]`), invalid class handling | >90% |
-| **CSS Indexer** | Selector parsing (simple & compound), inline `<style>` extraction, deduplication, file watcher updates, `findUsages` caching | >85% |
-| **Hover Provider** | `class` / `className` / `cn()` extraction, grouped output (custom sections + combined Tailwind), unknown class detection, edge cases | >80% |
+| **CSS Indexer** | Selector parsing (simple, compound, nested `&` expansion), inline `<style>` extraction, deduplication, file watcher updates, `findUsages` caching | >85% |
+| **Hover Provider** | `class` / `className` / `cn()` extraction, grouped output (custom sections + combined Tailwind), unknown class detection, create-definition links, edge cases | >80% |
+| **Import Resolver** | ES import parsing for CSS/SCSS/SASS/LESS, relative path resolution, deduplication | >90% |
 | **CSS Usage Hover Provider** | Reverse lookup in CSS files, file grouping, line deduplication, truncation | >75% |
 | **Extension** | Command registration, integration smoke tests | >75% |
 
