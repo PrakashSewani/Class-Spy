@@ -2,6 +2,12 @@
 
 All notable changes to the "Class Spy" extension will be documented in this file.
 
+## [1.4.1] - 2026-09-13
+
+### Changed
+- **Extension download shrunk from ~28 MB to ~273 KB** — the demo GIFs were being bundled into the `.vsix` (12–14 MB each). They are now streamed from Giphy, so installs and updates download dramatically faster.
+- `media/**` is excluded from packaging in `.vscodeignore`, so large recordings can no longer bloat a release.
+
 ## [1.4.0] - 2026-07-23
 
 ### Added

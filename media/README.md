@@ -1,35 +1,20 @@
 # Demo Media for Class Spy
 
-This folder contains demo GIFs and videos used in the README and VS Code Marketplace listing.
+The demo GIFs used in the README and VS Code Marketplace listing are **hosted on Giphy** and are not committed to this repository.
 
 ## Current Assets
 
-| File | Status | Size | Notes |
-|------|--------|------|-------|
-| `demo-hover-css.gif` | Ready | ~1.9 MB | Hover tooltip showing CSS definitions |
-| `demo-tailwind-decode.gif` | Needs compression | ~32 MB | Tailwind decoded CSS output — **too large, see below** |
-| `demo-click-open.gif` | Needs compression | ~24 MB | Click to open file at line — **borderline, see below** |
-| `demo-click-edit.gif` | **Missing** | — | Need a GIF showing the Edit button auto-selecting a rule |
+| Demo | Giphy URL |
+|------|-----------|
+| Hover tooltip showing CSS definitions | https://media.giphy.com/media/LQWO7Trke73rAMzmc6/giphy.gif |
+| Decoded Tailwind utility output | https://media.giphy.com/media/kxpZyxcIcRb6M6kZvq/giphy.gif |
+| Click to open file at line | https://media.giphy.com/media/LZKiqULwgqQpAS6in1/giphy.gif |
 
-## Size Warnings
+## Why the GIFs live on Giphy
 
-Two of the GIFs are **too big** for comfortable distribution:
+The original recordings were 12–14 MB each. Committing them bloated the repository and, because VS Code's packaging includes every file not listed in `.vscodeignore`, they were also bundled into the `.vsix` — pushing the extension download to ~28 MB.
 
-- `demo-tailwind-decode.gif` (~32 MB) — GitHub warns on files >50 MB and blocks >100 MB, but this still bloats the `.vsix` package massively.
-- `demo-click-open.gif` (~24 MB) — Close to the GitHub warning threshold.
-
-The `.vsix` extension package already includes `node_modules` (~54 MB). Adding 56 MB of GIFs makes the download **~110 MB+**, which is poor user experience.
-
-### Recommended fix
-
-**Re-record shorter GIFs** (3–5 seconds max, 15 fps, smaller window) or compress them with an online tool:
-
-- [ezgif.com/optimize](https://ezgif.com/optimize)
-- [iloveimg.com/compress-image](https://www.iloveimg.com/compress-image)
-
-Target: **each GIF under 2 MB** (the hover demo is already perfect at 1.9 MB).
-
----
+Hosting on Giphy keeps the repo small and the extension package light. `media/**` is now excluded in `.vscodeignore` so recordings can never sneak back into a release.
 
 ## Recording Tips for Replacement GIFs
 
@@ -40,19 +25,4 @@ Target: **each GIF under 2 MB** (the hover demo is already perfect at 1.9 MB).
 5. **Keep it short** — 3 to 5 seconds is plenty; loop-friendly is best
 6. **Small window** — record at 1280×720 or smaller
 
----
-
-## Compressing GIFs Locally (if tools are installed)
-
-```bash
-# Using gifsicle
-npm install -g gifsicle
-gifsicle --optimize=3 --colors=128 demo-tailwind-decode.gif -o demo-tailwind-decode-small.gif
-
-# Using ImageMagick
-magick demo-tailwind-decode.gif -coalesce -layers Optimize demo-tailwind-decode-small.gif
-```
-
----
-
-Once all 4 GIFs are under ~2 MB each, commit them to `main` and the Marketplace README will display them automatically.
+After recording, upload to Giphy, then update the URL in `README.md` and the table above. Do **not** commit the `.gif` file.

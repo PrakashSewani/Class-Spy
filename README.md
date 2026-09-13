@@ -28,15 +28,15 @@ No more switching between files, no more "where did I define this style?", no mo
 
 ### Hover to reveal CSS definitions
 
-![Hover Demo](https://raw.githubusercontent.com/PrakashSewani/Class-Spy/main/media/demo-hover-css.gif)
+![Hover Demo](https://media.giphy.com/media/LQWO7Trke73rAMzmc6/giphy.gif)
 
 ### See decoded Tailwind utilities
 
-![Tailwind Decode Demo](https://raw.githubusercontent.com/PrakashSewani/Class-Spy/main/media/demo-tailwind-decode.gif)
+![Tailwind Decode Demo](https://media.giphy.com/media/kxpZyxcIcRb6M6kZvq/giphy.gif)
 
 ### Click to jump to the definition
 
-![Click Open Demo](https://raw.githubusercontent.com/PrakashSewani/Class-Spy/main/media/demo-click-open.gif)
+![Click Open Demo](https://media.giphy.com/media/LZKiqULwgqQpAS6in1/giphy.gif)
 
 ---
 

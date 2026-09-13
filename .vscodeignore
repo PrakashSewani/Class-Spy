@@ -5,6 +5,8 @@ src/**
 out/test/**
 out/**/*.map
 .github/**
+media/**
+.commandcode/**
 .eslintrc.json
 .gitignore
 tsconfig.json
