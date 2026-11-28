@@ -2,7 +2,7 @@
 
 All notable changes to the "Class Spy" extension will be documented in this file.
 
-## [1.5.0] - Unreleased
+## [1.5.0] - 2026-11-28
 
 ### Added
 - **Tailwind variants** — `hover:`, `focus:`, `md:`/`max-md:`/`min-[…]:`, `dark:`, `motion-*`, `print:`, `group-*`, `peer-*` (including named groups), `has-*`, `not-*`, `in-*`, `aria-*`, `data-*`, `supports-*`, `@container` queries, `*:`, and arbitrary variants like `[&>*]:` are decoded and shown as nested CSS instead of being flagged as unknown.
