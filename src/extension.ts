@@ -4,7 +4,9 @@ import { CssHoverProvider } from './hoverProvider';
 import { CssUsageHoverProvider } from './cssUsageHoverProvider';
 import { CreateClassCodeActionProvider } from './createClassCodeActionProvider';
 import { createClassDefinition } from './createClassCommand';
-import { CssDefinitionProvider } from './definitionProvider';
+import { CssDefinitionProvider, CssReferenceProvider } from './definitionProvider';
+import { ClassCompletionProvider } from './completionProvider';
+import { clearAliasCache } from './importResolver';
 
 export function activate(context: vscode.ExtensionContext) {
     const outputChannel = vscode.window.createOutputChannel('Class Spy');
@@ -24,6 +26,7 @@ export function activate(context: vscode.ExtensionContext) {
         { scheme: 'file', language: 'svelte' },
         { scheme: 'file', language: 'astro' },
         { scheme: 'file', language: 'angular' },
+        { scheme: 'file', language: 'mdx' },
         { scheme: 'untitled', language: 'html' },
         { scheme: 'untitled', language: 'javascript' },
         { scheme: 'untitled', language: 'typescript' },
@@ -49,6 +52,14 @@ export function activate(context: vscode.ExtensionContext) {
         vscode.languages.registerDefinitionProvider(selector, definitionProvider)
     );
 
+    context.subscriptions.push(
+        vscode.languages.registerCompletionItemProvider(
+            selector,
+            new ClassCompletionProvider(indexer),
+            ...ClassCompletionProvider.triggerCharacters
+        )
+    );
+
     const cssSelector: vscode.DocumentSelector = [
         { scheme: 'file', language: 'css' },
         { scheme: 'file', language: 'scss' },
@@ -63,6 +74,42 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(
         vscode.languages.registerHoverProvider(cssSelector, cssUsageProvider)
     );
+
+    context.subscriptions.push(
+        vscode.languages.registerReferenceProvider(
+            [...(selector as vscode.DocumentFilter[]), ...(cssSelector as vscode.DocumentFilter[])],
+            new CssReferenceProvider(indexer)
+        )
+    );
+
+    // Status bar: class count, click to re-index.
+    const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 50);
+    status.command = 'classSpy.refreshIndex';
+    status.text = '$(sync~spin) Class Spy';
+    status.tooltip = 'Class Spy is indexing your stylesheets…';
+    const updateStatus = () => {
+        const show = vscode.workspace.getConfiguration('classSpy').get<boolean>('statusBar.enabled', true);
+        status.text = `$(symbol-class) ${indexer.classCount.toLocaleString()}`;
+        status.tooltip = `Class Spy: ${indexer.classCount.toLocaleString()} CSS classes indexed — click to re-index`;
+        if (show) { status.show(); } else { status.hide(); }
+    };
+    context.subscriptions.push(
+        status,
+        indexer.onDidChange(updateStatus),
+        vscode.workspace.onDidChangeConfiguration(e => {
+            if (e.affectsConfiguration('classSpy.statusBar.enabled')) updateStatus();
+        })
+    );
+    if (vscode.workspace.getConfiguration('classSpy').get<boolean>('statusBar.enabled', true)) {
+        status.show();
+    }
+
+    // Path aliases come from tsconfig/jsconfig — forget cached lookups when they change.
+    const aliasWatcher = vscode.workspace.createFileSystemWatcher('**/{tsconfig,jsconfig}*.json');
+    aliasWatcher.onDidChange(clearAliasCache);
+    aliasWatcher.onDidCreate(clearAliasCache);
+    aliasWatcher.onDidDelete(clearAliasCache);
+    context.subscriptions.push(aliasWatcher);
 
     context.subscriptions.push(
         vscode.commands.registerCommand('classSpy.openFile', (uri: string, line: number) => {
@@ -111,8 +158,13 @@ export function activate(context: vscode.ExtensionContext) {
     );
 
     context.subscriptions.push(
-        vscode.commands.registerCommand('classSpy.refreshIndex', () => {
-            indexer.refresh();
+        vscode.commands.registerCommand('classSpy.refreshIndex', async () => {
+            status.text = '$(sync~spin) Class Spy';
+            await vscode.window.withProgress(
+                { location: vscode.ProgressLocation.Window, title: 'Class Spy: indexing CSS classes' },
+                () => indexer.refresh()
+            );
+            vscode.window.setStatusBarMessage(`Class Spy: indexed ${indexer.classCount.toLocaleString()} classes`, 3000);
         })
     );
 

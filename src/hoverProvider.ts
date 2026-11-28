@@ -1,137 +1,187 @@
 import * as vscode from 'vscode';
-import { CssIndexer } from './cssIndexer';
+import { CssDefinition, CssIndexer } from './cssIndexer';
 import { decodeTailwindClass } from './tailwindDecoder';
-import { extractClassList } from './classExtractor';
+import { extractClassList, extractClassAtPosition } from './classExtractor';
 import { findImportedStylesheets } from './importResolver';
 import { sortDefinitionsByRelevance } from './definitionSort';
+import { commandLink, createHoverMarkdown, escapeMarkdown, inlineCode } from './markdown';
+import { getCssModuleReferenceAt, resolveCssModuleDefinitions } from './cssModules';
+
+const MAX_DEFS_PER_CLASS = 5;
+
+function config() {
+    const cfg = vscode.workspace.getConfiguration('classSpy');
+    return {
+        tailwind: cfg.get<boolean>('tailwind.enabled', true),
+        showUnknown: cfg.get<boolean>('showUnknownClasses', true),
+    };
+}
 
 export class CssHoverProvider implements vscode.HoverProvider {
     constructor(private indexer: CssIndexer) {}
 
     provideHover(document: vscode.TextDocument, position: vscode.Position, _token: vscode.CancellationToken): vscode.ProviderResult<vscode.Hover> {
-        const classList = this.extractClassList(document, position);
+        const moduleHover = this.cssModuleHover(document, position);
+        if (moduleHover) {
+            return moduleHover;
+        }
+
+        const classList = extractClassList(document, position);
         if (!classList || classList.length === 0) {
             return undefined;
         }
 
-        const contents = new vscode.MarkdownString();
-        contents.isTrusted = true;
-        contents.supportHtml = false;
+        const { tailwind, showUnknown } = config();
+        const hovered = safeClassAtPosition(document, position);
+        const unique = [...new Set(classList)];
+        // The class under the cursor goes first so its details are visible without scrolling.
+        const ordered = hovered && unique.includes(hovered)
+            ? [hovered, ...unique.filter(c => c !== hovered)]
+            : unique;
 
-        const currentUri = document.uri.toString();
+        const contents = createHoverMarkdown();
         let hasContent = false;
+        const separator = () => {
+            if (hasContent) contents.appendMarkdown(`---  \n\n`);
+        };
 
-        const classTags = classList.map(c => `\`${c}\``).join('  ');
+        const classTags = classList
+            .map(c => (c === hovered ? `**${inlineCode(c)}**` : inlineCode(c)))
+            .join('  ');
         contents.appendMarkdown(`**Class Spy**  \n`);
         contents.appendMarkdown(`${classTags}  \n\n`);
 
         // 1. Custom CSS classes — each gets its own section
-        for (const cls of classList) {
+        for (const cls of ordered) {
             const defs = this.indexer.getDefinitions(cls);
-
-            if (!defs || defs.length === 0) {
+            if (defs.length === 0) {
                 continue;
             }
-
-            if (hasContent) {
-                contents.appendMarkdown(`---  \n\n`);
-            }
-
-            contents.appendMarkdown(`#### 📐 \`${cls}\`  \n\n`);
-
-            const seen = new Set<string>();
-            const uniqueDefs = defs.filter(d => {
-                const key = `${d.uri}::${d.startLine}:${d.startChar}-${d.endLine}:${d.endChar}`;
-                if (seen.has(key)) return false;
-                seen.add(key);
-                return true;
-            });
-
-            const sorted = sortDefinitionsByRelevance(uniqueDefs, document);
-
-            for (let i = 0; i < sorted.length; i++) {
-                const def = sorted[i];
-                const fileName = vscode.workspace.asRelativePath(vscode.Uri.parse(def.uri));
-                const isCurrent = def.uri === currentUri;
-                const locationBadge = isCurrent ? 'current file' : fileName;
-
-                const openArgs = encodeURIComponent(JSON.stringify([def.uri, def.line]));
-                const openLink = `[Open](command:classSpy.openFile?${openArgs})`;
-                const editArgs = encodeURIComponent(JSON.stringify([
-                    def.uri,
-                    def.startLine, def.startChar,
-                    def.endLine, def.endChar
-                ]));
-                const editLink = `[Edit](command:classSpy.editStyle?${editArgs})`;
-
-                if (i > 0) {
-                    contents.appendMarkdown(`\n\n---\n\n`);
-                }
-
-                contents.appendMarkdown(`*${locationBadge}* &nbsp; ${openLink} &bull; ${editLink}  \n`);
-                contents.appendCodeblock(def.text, 'css');
-            }
-
+            separator();
+            appendDefinitions(contents, cls, defs, document);
             hasContent = true;
         }
 
         // 2. All Tailwind classes — combined into one block
         const tailwindStyles: string[] = [];
-        for (const cls of classList) {
-            const tw = decodeTailwindClass(cls);
-            if (tw) {
-                tailwindStyles.push(tw);
-            }
-        }
-
-        if (tailwindStyles.length > 0) {
-            if (hasContent) {
-                contents.appendMarkdown(`---  \n\n`);
-            }
-            contents.appendMarkdown(`#### ⚡ Tailwind  \n\n`);
-            contents.appendCodeblock(tailwindStyles.join('\n'), 'css');
-            hasContent = true;
-        }
-
-        // 3. Show unknown/unused classes
         const unknownClasses: string[] = [];
-        for (const cls of classList) {
-            const hasDef = this.indexer.getDefinitions(cls).length > 0;
-            const isTailwind = decodeTailwindClass(cls) !== undefined;
-            if (!hasDef && !isTailwind) {
+        for (const cls of ordered) {
+            const tw = tailwind ? decodeTailwindClass(cls) : undefined;
+            if (tw) {
+                tailwindStyles.push(tailwindStyles.length > 0 || ordered.length > 1 ? `/* ${cls.replace(/\*\//g, '*\\/')} */\n${tw}` : tw);
+            } else if (this.indexer.getDefinitions(cls).length === 0) {
                 unknownClasses.push(cls);
             }
         }
 
-        if (unknownClasses.length > 0) {
-            if (hasContent) {
-                contents.appendMarkdown(`---  \n\n`);
-            }
+        if (tailwindStyles.length > 0) {
+            separator();
+            contents.appendMarkdown(`#### ⚡ Tailwind  \n\n`);
+            contents.appendCodeblock(tailwindStyles.join('\n\n'), 'css');
+            hasContent = true;
+        }
+
+        // 3. Unknown classes (no CSS and not Tailwind)
+        if (showUnknown && tailwind && unknownClasses.length > 0) {
+            separator();
             contents.appendMarkdown(`#### ❓ No CSS found  \n\n`);
-            const tags = unknownClasses.map(c => `\`${c}\``).join('  ');
-            contents.appendMarkdown(`${tags}  \n`);
+            contents.appendMarkdown(`${unknownClasses.map(inlineCode).join('  ')}  \n`);
 
             const imports = findImportedStylesheets(document);
             if (imports.length > 0) {
                 contents.appendMarkdown(`\n`);
                 for (const cls of unknownClasses) {
-                    const args = encodeURIComponent(JSON.stringify([cls, document.uri.toString()]));
-                    contents.appendMarkdown(`[Define \`.${cls}\`](command:classSpy.createClassDefinition?${args}) &nbsp; `);
+                    contents.appendMarkdown(
+                        `${commandLink(`Define ${inlineCode('.' + cls)}`, 'classSpy.createClassDefinition', [cls, document.uri.toString()])} &nbsp; `
+                    );
                 }
                 contents.appendMarkdown(`  \n`);
             }
 
             contents.appendMarkdown(`\n*These classes have no CSS definitions in the workspace and are not Tailwind utilities.*  \n`);
+            hasContent = true;
         }
 
-        if (!hasContent && unknownClasses.length === 0) {
+        if (!hasContent) {
             return undefined;
         }
 
         return new vscode.Hover(contents);
     }
 
-    private extractClassList(document: vscode.TextDocument, position: vscode.Position): string[] | undefined {
-        return extractClassList(document, position);
+    private cssModuleHover(document: vscode.TextDocument, position: vscode.Position): vscode.Hover | undefined {
+        let ref;
+        try {
+            ref = getCssModuleReferenceAt(document, position);
+        } catch {
+            return undefined;
+        }
+        if (!ref) return undefined;
+
+        const contents = createHoverMarkdown();
+        contents.appendMarkdown(`**Class Spy** · CSS module ${inlineCode(ref.module.name)}  \n\n`);
+
+        const resolved = resolveCssModuleDefinitions(this.indexer, ref);
+        if (!resolved) {
+            const file = escapeMarkdown(vscode.workspace.asRelativePath(ref.module.uri));
+            contents.appendMarkdown(`#### ❓ ${inlineCode('.' + ref.property)} not found in *${file}*  \n\n`);
+            contents.appendMarkdown(
+                `${commandLink(`Define ${inlineCode('.' + ref.property)}`, 'classSpy.createClassDefinition', [ref.property, document.uri.toString(), ref.module.uri.toString()])}  \n`
+            );
+            return new vscode.Hover(contents, ref.range);
+        }
+
+        appendDefinitions(contents, resolved.className, resolved.defs, document);
+        return new vscode.Hover(contents, ref.range);
+    }
+}
+
+function safeClassAtPosition(document: vscode.TextDocument, position: vscode.Position): string | undefined {
+    try {
+        return extractClassAtPosition(document, position);
+    } catch {
+        return undefined;
+    }
+}
+
+/** Render one class's definitions (sorted by relevance, capped) into the hover. */
+export function appendDefinitions(
+    contents: vscode.MarkdownString,
+    cls: string,
+    defs: CssDefinition[],
+    document: vscode.TextDocument
+): void {
+    const currentUri = document.uri.toString();
+    contents.appendMarkdown(`#### 📐 ${inlineCode(cls)}  \n\n`);
+
+    const seen = new Set<string>();
+    const uniqueDefs = defs.filter(d => {
+        const key = `${d.uri}::${d.startLine}:${d.startChar}-${d.endLine}:${d.endChar}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+
+    const sorted = sortDefinitionsByRelevance(uniqueDefs, document);
+    const shown = sorted.slice(0, MAX_DEFS_PER_CLASS);
+
+    shown.forEach((def, i) => {
+        const fileName = vscode.workspace.asRelativePath(vscode.Uri.parse(def.uri));
+        const locationBadge = def.uri === currentUri ? 'current file' : `${escapeMarkdown(fileName)}:${def.line + 1}`;
+        const openLink = commandLink('Open', 'classSpy.openFile', [def.uri, def.line]);
+        const editLink = commandLink('Edit', 'classSpy.editStyle', [
+            def.uri, def.startLine, def.startChar, def.endLine, def.endChar
+        ]);
+
+        if (i > 0) {
+            contents.appendMarkdown(`\n\n---\n\n`);
+        }
+        contents.appendMarkdown(`*${locationBadge}* &nbsp; ${openLink} &bull; ${editLink}  \n`);
+        contents.appendCodeblock(def.text, 'css');
+    });
+
+    const hidden = sorted.length - shown.length;
+    if (hidden > 0) {
+        contents.appendMarkdown(`\n*…and ${hidden} more definition${hidden > 1 ? 's' : ''} — press F12 to see all.*  \n`);
     }
 }

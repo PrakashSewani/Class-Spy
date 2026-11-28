@@ -1,7 +1,7 @@
 {
   "name": "class-spy",
   "displayName": "Class Spy",
-  "description": "Instantly reveal CSS definitions and decoded Tailwind styles by hovering over class attributes in HTML, React, Vue, Svelte, Astro, and Angular.",
+  "description": "Hover, autocomplete and jump to CSS for any class — custom CSS, SCSS, CSS Modules and fully decoded Tailwind (variants, opacity, v4 @theme) in HTML, React, Vue, Svelte, Astro and Angular.",
   "icon": "images/icon.png",
   "version": "1.4.1",
   "publisher": "PrakashSewani",
@@ -14,7 +14,7 @@
     "url": "https://github.com/sponsors/PrakashSewani"
   },
   "engines": {
-    "vscode": "^1.74.0"
+    "vscode": "^1.77.0"
   },
   "categories": [
     "Programming Languages",
@@ -33,7 +33,10 @@
     "astro",
     "angular",
     "scss",
-    "less"
+    "less",
+    "css modules",
+    "autocomplete",
+    "tailwind v4"
   ],
   "activationEvents": [
     "onLanguage:html",
@@ -44,7 +47,12 @@
     "onLanguage:vue",
     "onLanguage:svelte",
     "onLanguage:astro",
-    "onLanguage:angular"
+    "onLanguage:angular",
+    "onLanguage:mdx",
+    "onLanguage:css",
+    "onLanguage:scss",
+    "onLanguage:sass",
+    "onLanguage:less"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -97,6 +105,26 @@
             "type": "string"
           },
           "description": "Glob patterns to exclude from CSS indexing"
+        },
+        "classSpy.completion.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Suggest class names from your workspace stylesheets inside class attributes, utility calls and CSS module access (styles.…)."
+        },
+        "classSpy.tailwind.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Decode Tailwind utility classes in hovers. Turn off if you only use custom CSS or prefer another Tailwind extension's hovers."
+        },
+        "classSpy.showUnknownClasses": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the \"No CSS found\" section for classes that have no definition and are not Tailwind utilities."
+        },
+        "classSpy.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the number of indexed classes in the status bar (click to re-index)."
         }
       }
     }
@@ -112,7 +140,7 @@
   "devDependencies": {
     "@types/mocha": "^10.0.10",
     "@types/node": "^20.19.43",
-    "@types/vscode": "^1.74.0",
+    "@types/vscode": "^1.77.0",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
     "@vscode/test-electron": "^2.5.2",

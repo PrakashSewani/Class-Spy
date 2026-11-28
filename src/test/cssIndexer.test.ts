@@ -1,4 +1,5 @@
 import * as assert from 'assert';
+import * as vscode from 'vscode';
 import { CssIndexer } from '../cssIndexer';
 
 suite('cssIndexer', () => {
@@ -162,7 +163,7 @@ suite('cssIndexer', () => {
         indexer['processCssText'](css, 'file:///test.css', '.css', 0);
 
         assert.strictEqual(indexer.getDefinitions('btn').length, 1);
-        indexer['removeFile']({ toString: () => 'file:///test.css' } as any);
+        indexer['removeFile']('file:///test.css');
 
         assert.deepStrictEqual(indexer.getDefinitions('btn'), []);
     });
@@ -189,17 +190,13 @@ suite('cssIndexer', () => {
     });
 
     test('findUsages returns matching template files', async () => {
-        indexer['templateFiles'] = [
-            { toString: () => 'file:///a.html' } as any,
-            { toString: () => 'file:///b.html' } as any,
-        ];
-        indexer['fileContentCache'].set('file:///a.html', [
+        indexer.indexText(vscode.Uri.parse('file:///a.html'), [
             '<div class="btn">Click</div>',
             '<span class="card-item">Primary</span>',
-        ]);
-        indexer['fileContentCache'].set('file:///b.html', [
+        ].join('\n'));
+        indexer.indexText(vscode.Uri.parse('file:///b.html'), [
             '<button class="btn">Submit</button>',
-        ]);
+        ].join('\n'));
 
         const usages = await indexer.findUsages('btn');
         assert.strictEqual(usages.length, 2);
@@ -208,24 +205,18 @@ suite('cssIndexer', () => {
     });
 
     test('findUsages returns empty for no matches', async () => {
-        indexer['templateFiles'] = [
-            { toString: () => 'file:///a.html' } as any,
-        ];
-        indexer['fileContentCache'].set('file:///a.html', [
+        indexer.indexText(vscode.Uri.parse('file:///a.html'), [
             '<div class="card">Card</div>',
-        ]);
+        ].join('\n'));
 
         const usages = await indexer.findUsages('btn');
         assert.strictEqual(usages.length, 0);
     });
 
     test('findUsages uses cached content', async () => {
-        indexer['templateFiles'] = [
-            { toString: () => 'file:///cached.html' } as any,
-        ];
-        indexer['fileContentCache'].set('file:///cached.html', [
+        indexer.indexText(vscode.Uri.parse('file:///cached.html'), [
             '<div class="hero">Hero</div>',
-        ]);
+        ].join('\n'));
 
         const usages = await indexer.findUsages('hero');
         assert.strictEqual(usages.length, 1);
@@ -233,14 +224,11 @@ suite('cssIndexer', () => {
     });
 
     test('findUsages ignores class names outside class attributes', async () => {
-        indexer['templateFiles'] = [
-            { toString: () => 'file:///a.html' } as any,
-        ];
-        indexer['fileContentCache'].set('file:///a.html', [
+        indexer.indexText(vscode.Uri.parse('file:///a.html'), [
             '<!-- btn is mentioned in a comment -->',
             '<div id="btn">Not a class</div>',
             '<button class="btn">Real usage</button>',
-        ]);
+        ].join('\n'));
 
         const usages = await indexer.findUsages('btn');
         assert.strictEqual(usages.length, 1);
@@ -248,12 +236,9 @@ suite('cssIndexer', () => {
     });
 
     test('findUsages matches cn() utility calls', async () => {
-        indexer['templateFiles'] = [
-            { toString: () => 'file:///a.tsx' } as any,
-        ];
-        indexer['fileContentCache'].set('file:///a.tsx', [
+        indexer.indexText(vscode.Uri.parse('file:///a.tsx'), [
             'const x = cn("btn primary");',
-        ]);
+        ].join('\n'));
 
         const usages = await indexer.findUsages('btn');
         assert.strictEqual(usages.length, 1);
