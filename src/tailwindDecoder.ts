@@ -127,15 +127,35 @@ const Z_INDEX_MAP: Record<string, string> = {
     '0': '0', '10': '10', '20': '20', '30': '30', '40': '40', '50': '50', 'auto': 'auto',
 };
 
+function cssVarShorthand(value: string): string | undefined {
+    // Tailwind v4: bg-(--brand) → var(--brand)
+    if (value.startsWith('(') && value.endsWith(')') && value.length > 2) {
+        const inner = value.slice(1, -1);
+        return inner.startsWith('--') ? `var(${inner})` : inner;
+    }
+    return undefined;
+}
+
 function getSpacing(value: string): string | undefined {
     if (SPACING_SCALE[value] !== undefined) return SPACING_SCALE[value];
+    if (themeTokens.spacing[value] !== undefined) return themeTokens.spacing[value];
+    // Tailwind v4 accepts any multiple of 0.25 on the spacing scale (p-13, gap-18 …)
+    if (/^\d+(\.\d+)?$/.test(value)) {
+        const n = Number(value);
+        if (Number.isFinite(n) && (n * 4) % 1 === 0) return `${n * 4}px`;
+    }
+    const shorthand = cssVarShorthand(value);
+    if (shorthand) return shorthand;
     if (value.endsWith('px')) return value;
     if (value.startsWith('[') && value.endsWith(']')) return value.slice(1, -1);
     return undefined;
 }
 
 function getColor(value: string): string | undefined {
+    if (themeTokens.colors[value] !== undefined) return themeTokens.colors[value];
     if (COLOR_MAP[value] !== undefined) return COLOR_MAP[value];
+    const shorthand = cssVarShorthand(value);
+    if (shorthand) return shorthand;
     if (value.startsWith('[') && value.endsWith(']')) return value.slice(1, -1);
     return undefined;
 }
@@ -157,6 +177,8 @@ function getSize(value: string): string | undefined {
 
 function getArbitrary(value: string): string | undefined {
     if (value.startsWith('[') && value.endsWith(']')) return value.slice(1, -1);
+    const shorthand = cssVarShorthand(value);
+    if (shorthand) return shorthand;
     return undefined;
 }
 
@@ -1294,7 +1316,7 @@ const SCROLL_PADDING_PROPS: Record<string, string> = {
     'scroll-pe': 'scroll-padding-inline-end',
 };
 
-export function decodeTailwindClass(cls: string): string | undefined {
+function decodeUtility(cls: string): string | undefined {
     if (!cls) return undefined;
     const parts = cls.split('-');
     const first = parts[0];
@@ -1313,4 +1335,398 @@ export function decodeTailwindClass(cls: string): string | undefined {
     if (handler) return handler(parts);
 
     return undefined;
+}
+
+// ---------------------------------------------------------------------------
+// Theme tokens (Tailwind v4 `@theme { --color-brand: …; }` blocks in the project)
+// ---------------------------------------------------------------------------
+
+export interface ThemeTokens {
+    colors: Record<string, string>;
+    spacing: Record<string, string>;
+    breakpoints: Record<string, string>;
+    containers: Record<string, string>;
+}
+
+const themeTokens: ThemeTokens = { colors: {}, spacing: {}, breakpoints: {}, containers: {} };
+
+/** Replace the project-specific theme tokens used when decoding. */
+export function setThemeTokens(tokens: Partial<ThemeTokens>): void {
+    themeTokens.colors = { ...(tokens.colors ?? {}) };
+    themeTokens.spacing = { ...(tokens.spacing ?? {}) };
+    themeTokens.breakpoints = { ...(tokens.breakpoints ?? {}) };
+    themeTokens.containers = { ...(tokens.containers ?? {}) };
+}
+
+/**
+ * Turn `--color-brand-500: #123` style custom properties (as declared inside a
+ * Tailwind v4 `@theme` block) into decoder tokens.
+ */
+export function themeTokensFromCustomProperties(props: Record<string, string>): ThemeTokens {
+    const tokens: ThemeTokens = { colors: {}, spacing: {}, breakpoints: {}, containers: {} };
+    for (const [name, value] of Object.entries(props)) {
+        const m = name.match(/^--(color|spacing|breakpoint|container)-(.+)$/);
+        if (!m) continue;
+        const key = m[2];
+        switch (m[1]) {
+            case 'color': tokens.colors[key] = value; break;
+            case 'spacing': tokens.spacing[key] = value; break;
+            case 'breakpoint': tokens.breakpoints[key] = value; break;
+            case 'container': tokens.containers[key] = value; break;
+        }
+    }
+    return tokens;
+}
+
+// ---------------------------------------------------------------------------
+// Variants (hover:, md:, dark:, group-hover:, aria-*, data-*, [&>*]: …)
+// ---------------------------------------------------------------------------
+
+const BREAKPOINTS: Record<string, string> = {
+    'sm': '640px', 'md': '768px', 'lg': '1024px', 'xl': '1280px', '2xl': '1536px',
+};
+
+const CONTAINER_SIZES: Record<string, string> = {
+    '3xs': '16rem', '2xs': '18rem', 'xs': '20rem', 'sm': '24rem', 'md': '28rem',
+    'lg': '32rem', 'xl': '36rem', '2xl': '42rem', '3xl': '48rem', '4xl': '56rem',
+    '5xl': '64rem', '6xl': '72rem', '7xl': '80rem',
+};
+
+const PSEUDO_CLASSES: Record<string, string> = {
+    'hover': ':hover', 'focus': ':focus', 'focus-within': ':focus-within',
+    'focus-visible': ':focus-visible', 'active': ':active', 'visited': ':visited',
+    'target': ':target', 'first': ':first-child', 'last': ':last-child',
+    'only': ':only-child', 'odd': ':nth-child(odd)', 'even': ':nth-child(even)',
+    'first-of-type': ':first-of-type', 'last-of-type': ':last-of-type',
+    'only-of-type': ':only-of-type', 'empty': ':empty', 'disabled': ':disabled',
+    'enabled': ':enabled', 'checked': ':checked', 'indeterminate': ':indeterminate',
+    'default': ':default', 'required': ':required', 'optional': ':optional',
+    'valid': ':valid', 'invalid': ':invalid', 'user-valid': ':user-valid',
+    'user-invalid': ':user-invalid', 'in-range': ':in-range', 'out-of-range': ':out-of-range',
+    'placeholder-shown': ':placeholder-shown', 'autofill': ':autofill',
+    'read-only': ':read-only', 'open': ':is([open], :popover-open)',
+    'inert': ':is([inert], [inert] *)',
+};
+
+const PSEUDO_ELEMENTS: Record<string, string> = {
+    'before': '::before', 'after': '::after', 'placeholder': '::placeholder',
+    'file': '::file-selector-button', 'marker': '::marker', 'selection': '::selection',
+    'first-line': '::first-line', 'first-letter': '::first-letter', 'backdrop': '::backdrop',
+    'details-content': '::details-content',
+};
+
+const MEDIA_VARIANTS: Record<string, string> = {
+    'dark': '@media (prefers-color-scheme: dark)',
+    'motion-safe': '@media (prefers-reduced-motion: no-preference)',
+    'motion-reduce': '@media (prefers-reduced-motion: reduce)',
+    'contrast-more': '@media (prefers-contrast: more)',
+    'contrast-less': '@media (prefers-contrast: less)',
+    'print': '@media print',
+    'portrait': '@media (orientation: portrait)',
+    'landscape': '@media (orientation: landscape)',
+    'forced-colors': '@media (forced-colors: active)',
+    'pointer-fine': '@media (pointer: fine)',
+    'pointer-coarse': '@media (pointer: coarse)',
+    'noscript': '@media (scripting: none)',
+};
+
+const SELECTOR_VARIANTS: Record<string, string> = {
+    'ltr': '&:where(:dir(ltr), [dir="ltr"], [dir="ltr"] *)',
+    'rtl': '&:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *)',
+    '*': ':is(& > *)',
+    '**': ':is(& *)',
+    'starting': '@starting-style',
+};
+
+const ARIA_BOOLEANS = new Set([
+    'busy', 'checked', 'disabled', 'expanded', 'hidden', 'pressed', 'readonly',
+    'required', 'selected',
+]);
+
+/** Either an at-rule prelude ("@media …") or a selector containing "&". */
+type Wrapper = string;
+
+function stripBrackets(value: string): string | undefined {
+    if (value.startsWith('[') && value.endsWith(']') && value.length > 2) {
+        return value.slice(1, -1).replace(/_/g, ' ');
+    }
+    return undefined;
+}
+
+/** Selector fragment for a state like "hover", "aria-checked", "data-[x]" (no leading &). */
+function stateSelector(state: string): string | undefined {
+    if (PSEUDO_CLASSES[state]) return PSEUDO_CLASSES[state];
+
+    if (state.startsWith('aria-')) {
+        const rest = state.slice(5);
+        const arb = stripBrackets(rest);
+        if (arb) return `[aria-${arb}]`;
+        if (ARIA_BOOLEANS.has(rest)) return `[aria-${rest}="true"]`;
+        return undefined;
+    }
+    if (state.startsWith('data-')) {
+        const rest = state.slice(5);
+        const arb = stripBrackets(rest);
+        if (arb) return `[data-${arb}]`;
+        if (/^[a-zA-Z0-9_-]+$/.test(rest)) return `[data-${rest}]`;
+        return undefined;
+    }
+    const arb = stripBrackets(state);
+    if (arb) return arb.replace(/&/g, '');
+    return undefined;
+}
+
+function resolveVariant(variant: string): Wrapper | undefined {
+    if (PSEUDO_CLASSES[variant]) return `&${PSEUDO_CLASSES[variant]}`;
+    if (PSEUDO_ELEMENTS[variant]) return `&${PSEUDO_ELEMENTS[variant]}`;
+    if (MEDIA_VARIANTS[variant]) return MEDIA_VARIANTS[variant];
+    if (SELECTOR_VARIANTS[variant]) return SELECTOR_VARIANTS[variant];
+
+    // Responsive: md:, max-md:, min-[900px]:, max-[600px]:
+    const bp = themeTokens.breakpoints[variant] ?? BREAKPOINTS[variant];
+    if (bp) return `@media (width >= ${bp})`;
+    if (variant.startsWith('max-')) {
+        const key = variant.slice(4);
+        const v = themeTokens.breakpoints[key] ?? BREAKPOINTS[key] ?? stripBrackets(key);
+        if (v) return `@media (width < ${v})`;
+    }
+    if (variant.startsWith('min-')) {
+        const v = stripBrackets(variant.slice(4));
+        if (v) return `@media (width >= ${v})`;
+    }
+
+    // Container queries: @md:, @max-md:, @[500px]:, @lg/sidebar:
+    if (variant.startsWith('@')) {
+        let body = variant.slice(1);
+        let name = '';
+        const slash = body.indexOf('/');
+        if (slash !== -1) {
+            name = body.slice(slash + 1) + ' ';
+            body = body.slice(0, slash);
+        }
+        const isMax = body.startsWith('max-');
+        const key = isMax || body.startsWith('min-') ? body.slice(4) : body;
+        const v = themeTokens.containers[key] ?? CONTAINER_SIZES[key] ?? stripBrackets(key);
+        if (v) return `@container ${name}(width ${isMax ? '<' : '>='} ${v})`;
+        return undefined;
+    }
+
+    // group-*, peer-* (optionally named: group-hover/card), in-*, has-*, not-*
+    const rel = variant.match(/^(group|peer|in|has|not)-(.+?)(?:\/([a-zA-Z0-9_-]+))?$/);
+    if (rel) {
+        const [, kind, state, groupName] = rel;
+        const sel = stateSelector(state);
+        if (!sel) return undefined;
+        switch (kind) {
+            case 'has': return `&:has(${sel.startsWith(':') || sel.startsWith('[') ? `*${sel}` : sel})`;
+            case 'not': return `&:not(${sel})`;
+            case 'in': return `:where(*${sel}) &`;
+        }
+        const cls = `.${kind}${groupName ? `\\/${groupName}` : ''}`;
+        return kind === 'group'
+            ? `&:is(:where(${cls})${sel} *)`
+            : `&:is(:where(${cls})${sel} ~ *)`;
+    }
+
+    // aria-*, data-* directly on the element
+    if (variant.startsWith('aria-') || variant.startsWith('data-')) {
+        const sel = stateSelector(variant);
+        return sel ? `&${sel}` : undefined;
+    }
+
+    // supports-[display:grid]:, supports-grid:
+    if (variant.startsWith('supports-')) {
+        const rest = variant.slice(9);
+        const cond = stripBrackets(rest) ?? rest;
+        return `@supports (${cond.includes(':') ? cond : `${cond}: var(--tw)`})`;
+    }
+
+    // Arbitrary variants: [&>*]:, [&:nth-child(3)]:, [@media(min-width:900px)]:
+    const arb = stripBrackets(variant);
+    if (arb) {
+        if (arb.startsWith('@')) return arb.replace(/^(@[\w-]+)\(/, '$1 (');
+        return arb.includes('&') ? arb : `& ${arb}`;
+    }
+
+    return undefined;
+}
+
+/** Split on ":" that are not inside [...] or (...), e.g. "md:[&>*]:bg-[url(a:b)]". */
+function splitVariants(cls: string): string[] {
+    const parts: string[] = [];
+    let depth = 0;
+    let current = '';
+    for (const ch of cls) {
+        if (ch === '[' || ch === '(') depth++;
+        else if ((ch === ']' || ch === ')') && depth > 0) depth--;
+        if (ch === ':' && depth === 0) {
+            parts.push(current);
+            current = '';
+            continue;
+        }
+        current += ch;
+    }
+    parts.push(current);
+    return parts;
+}
+
+/** Find a top-level "/modifier" (outside brackets) in a utility. */
+function splitModifier(utility: string): [string, string] | undefined {
+    let depth = 0;
+    for (let i = utility.length - 1; i >= 0; i--) {
+        const ch = utility[i];
+        if (ch === ']' || ch === ')') depth++;
+        else if (ch === '[' || ch === '(') depth--;
+        else if (ch === '/' && depth === 0) {
+            return [utility.slice(0, i), utility.slice(i + 1)];
+        }
+    }
+    return undefined;
+}
+
+function hexToRgbChannels(hex: string): string | undefined {
+    let h = hex.slice(1);
+    if (h.length === 3 || h.length === 4) h = h.split('').map(c => c + c).join('');
+    if (h.length !== 6 && h.length !== 8) return undefined;
+    const n = parseInt(h.slice(0, 6), 16);
+    if (Number.isNaN(n)) return undefined;
+    return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+}
+
+const COLOR_PROPERTY = /^(color|background-color|border(?:-[a-z]+)?-color|outline-color|fill|stroke|caret-color|accent-color|text-decoration-color|--tw-[a-z-]+-color)\s*:\s*([^;]+);/m;
+
+function applyOpacity(css: string, modifier: string): string | undefined {
+    let alpha: string | undefined;
+    const arb = stripBrackets(modifier);
+    if (arb) alpha = arb;
+    else if (modifier.startsWith('(') && modifier.endsWith(')')) alpha = `var(${modifier.slice(1, -1)})`;
+    else if (/^\d+(\.\d+)?$/.test(modifier)) alpha = `${Number(modifier) / 100}`;
+    if (!alpha || !COLOR_PROPERTY.test(css)) return undefined;
+
+    let changed = false;
+    const out = css.replace(/#[0-9a-fA-F]{3,8}\b/g, hex => {
+        const rgb = hexToRgbChannels(hex);
+        if (!rgb) return hex;
+        changed = true;
+        return `rgb(${rgb} / ${alpha})`;
+    });
+    if (changed) return out;
+
+    // Non-hex colours (currentColor, var(--x), oklch…) → color-mix
+    const pct = /^\d+(\.\d+)?$/.test(modifier) ? `${modifier}%` : `calc(${alpha} * 100%)`;
+    return css.replace(COLOR_PROPERTY, (_m, prop: string, value: string) =>
+        `${prop}: color-mix(in oklab, ${value.trim()} ${pct}, transparent);`);
+}
+
+function applyLineHeight(css: string, modifier: string): string | undefined {
+    if (!/font-size\s*:/.test(css)) return undefined;
+    const lh = stripBrackets(modifier) ?? getSpacing(modifier);
+    if (!lh) return undefined;
+    const withoutLh = css.replace(/\nline-height:[^;]*;/, '');
+    return `${withoutLh}\nline-height: ${lh};`;
+}
+
+/** Negate every value (-mt-4, -translate-x-2 …); undefined if a value cannot be negative. */
+function negate(css: string): string | undefined {
+    let ok = true;
+    const out = css.replace(/:\s*([^;]+);/g, (_m, value: string) => {
+        const v = value.trim();
+        if (/^\d/.test(v)) return `: -${v};`;
+        if (/^(var|calc|min|max|clamp)\(/.test(v)) return `: calc(${v} * -1);`;
+        ok = false;
+        return _m;
+    });
+    return ok ? out : undefined;
+}
+
+function makeImportant(css: string): string {
+    return css.replace(/;/g, ' !important;');
+}
+
+/** Arbitrary properties: [mask-type:luminance] → mask-type: luminance; */
+function decodeArbitraryProperty(utility: string): string | undefined {
+    const m = utility.match(/^\[(--[a-zA-Z0-9_-]+|[a-zA-Z-]+):(.+)\]$/);
+    if (!m) return undefined;
+    return `${m[1]}: ${m[2].replace(/_/g, ' ')};`;
+}
+
+function decodeWithModifiers(utility: string): string | undefined {
+    const arbitrary = decodeArbitraryProperty(utility);
+    if (arbitrary) return arbitrary;
+
+    // Fractions like w-1/2 belong to the utility itself, so try it whole first.
+    const whole = decodeUtility(utility);
+    if (whole) return whole;
+
+    const split = splitModifier(utility);
+    if (!split) return undefined;
+    const [base, modifier] = split;
+    const decoded = decodeUtility(base);
+    if (!decoded) return undefined;
+    return applyOpacity(decoded, modifier) ?? applyLineHeight(decoded, modifier);
+}
+
+function indent(css: string): string {
+    return css.split('\n').map(l => (l ? `  ${l}` : l)).join('\n');
+}
+
+function wrap(css: string, wrapper: Wrapper): string {
+    return `${wrapper} {\n${indent(css)}\n}`;
+}
+
+/**
+ * Decode a Tailwind class (including variants such as `md:hover:`, opacity
+ * modifiers like `/50`, negative values and `!important`) into the CSS it
+ * generates. Returns undefined when the class is not a Tailwind utility.
+ */
+export function decodeTailwindClass(cls: string): string | undefined {
+    if (!cls) return undefined;
+
+    const segments = splitVariants(cls);
+    let utility = segments.pop() ?? '';
+    if (segments.some(v => v.length === 0)) return undefined;
+
+    let important = false;
+    if (utility.startsWith('!')) {
+        important = true;
+        utility = utility.slice(1);
+    } else if (utility.endsWith('!')) {
+        important = true;
+        utility = utility.slice(0, -1);
+    }
+
+    let negative = false;
+    if (utility.startsWith('-') && utility.length > 1) {
+        negative = true;
+        utility = utility.slice(1);
+    }
+
+    let css = decodeWithModifiers(utility);
+    if (!css) return undefined;
+    if (negative) {
+        css = negate(css);
+        if (!css) return undefined;
+    }
+    if (important) css = makeImportant(css);
+
+    const wrappers: Wrapper[] = [];
+    for (const variant of segments) {
+        const w = resolveVariant(variant);
+        if (!w) return undefined;
+        wrappers.push(w);
+    }
+
+    // Outermost variant first: md:hover:x → @media { &:hover { … } }
+    for (let i = wrappers.length - 1; i >= 0; i--) {
+        css = wrap(css, wrappers[i]);
+    }
+    return css;
+}
+
+/** Extract a representative colour (hex/rgb/var) from a decoded class, for swatches. */
+export function tailwindColorOf(cls: string): string | undefined {
+    const css = decodeTailwindClass(cls);
+    if (!css) return undefined;
+    const m = css.match(/(?:^|\s)(?:color|background-color|border(?:-[a-z]+)?-color|outline-color|fill|stroke|text-decoration-color|accent-color|caret-color|--tw-[a-z-]+-color|--tw-gradient-(?:from|via|to))\s*:\s*(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\))/);
+    return m ? m[1] : undefined;
 }

@@ -44,7 +44,7 @@ suite('tailwindDecoder', () => {
         assert.strictEqual(decodeTailwindClass('m-auto'), 'margin: auto;');
         assert.strictEqual(decodeTailwindClass('mx-auto'), 'margin-left: auto;\nmargin-right: auto;');
         assert.strictEqual(decodeTailwindClass('mt-4'), 'margin-top: 16px;');
-        assert.strictEqual(decodeTailwindClass('-mt-4'), undefined); // negative not yet supported
+        assert.strictEqual(decodeTailwindClass('-mt-4'), 'margin-top: -16px;');
     });
 
     test('decodes sizing utilities', () => {

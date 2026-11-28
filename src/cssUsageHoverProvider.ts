@@ -1,5 +1,7 @@
 import * as vscode from 'vscode';
 import { CssIndexer, ClassUsage } from './cssIndexer';
+import { commandLink, createHoverMarkdown, escapeMarkdown, inlineCode } from './markdown';
+import { cssModuleExportNames } from './cssModules';
 
 /**
  * Hover provider for CSS/SCSS/SASS/LESS files.
@@ -12,7 +14,7 @@ export class CssUsageHoverProvider implements vscode.HoverProvider {
     async provideHover(
         document: vscode.TextDocument,
         position: vscode.Position,
-        _token: vscode.CancellationToken
+        token: vscode.CancellationToken
     ): Promise<vscode.Hover | undefined> {
         const wordRange = document.getWordRangeAtPosition(position, /\.([a-zA-Z0-9_-]+)/);
         if (!wordRange) {
@@ -26,16 +28,22 @@ export class CssUsageHoverProvider implements vscode.HoverProvider {
             return undefined;
         }
 
-        const usages = await this.indexer.findUsages(className);
-        if (usages.length === 0) {
+        // CSS modules reference `.btn-primary` as `styles.btnPrimary` too.
+        const isModule = /\.module\.(css|scss|sass|less)$/i.test(document.uri.path);
+        const names = isModule ? cssModuleExportNames(className) : [className];
+        const usages: ClassUsage[] = [];
+        for (const name of names) {
+            usages.push(...await this.indexer.findUsages(name, token));
+        }
+        if (usages.length === 0 || token.isCancellationRequested) {
             return undefined;
         }
 
-        const contents = new vscode.MarkdownString();
-        contents.isTrusted = true;
+        const contents = createHoverMarkdown();
+        const fileCount = new Set(usages.map(u => u.uri)).size;
 
-        contents.appendMarkdown(`## Class Usage — \`.${className}\`  \n`);
-        contents.appendMarkdown(`Found in **${usages.length}** file${usages.length > 1 ? 's' : ''}  \n\n`);
+        contents.appendMarkdown(`## Class Usage — ${inlineCode('.' + className)}  \n`);
+        contents.appendMarkdown(`Found in **${fileCount}** file${fileCount > 1 ? 's' : ''}  \n\n`);
         contents.appendMarkdown(`---  \n\n`);
 
         const currentUri = document.uri.toString();
@@ -66,15 +74,14 @@ export class CssUsageHoverProvider implements vscode.HoverProvider {
                     contents.appendMarkdown(`\n`);
                 }
 
-                const openArgs = encodeURIComponent(JSON.stringify([uriStr, usage.line]));
-                const openLink = `[Open](command:classSpy.openFile?${openArgs})`;
-                const label = isCurrent ? 'current file' : fileName;
+                const openLink = commandLink('Open', 'classSpy.openFile', [uriStr, usage.line]);
+                const label = isCurrent ? 'current file' : escapeMarkdown(fileName);
                 const linePreview = usage.lineText.length > 80
                     ? usage.lineText.substring(0, 80) + '…'
                     : usage.lineText;
 
                 contents.appendMarkdown(`**${label}:${usage.line + 1}** &nbsp; ${openLink}  \n`);
-                contents.appendMarkdown(`\`${linePreview}\`  \n`);
+                contents.appendMarkdown(`${inlineCode(linePreview)}  \n`);
                 count++;
             }
         }

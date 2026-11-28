@@ -88,5 +88,5 @@ export async function createClassDefinition(
     editor.selection = new vscode.Selection(cursorPosition, cursorPosition);
     editor.revealRange(new vscode.Range(cursorPosition, cursorPosition));
 
-    await indexer.parseFile(targetUri);
+    indexer.indexText(targetUri, newDocument.getText());
 }

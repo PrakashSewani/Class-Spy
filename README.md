@@ -45,18 +45,24 @@ No more switching between files, no more "where did I define this style?", no mo
 | Feature | Description |
 |---------|-------------|
 | **Hover Reveal** | Hover over any `className="..."`, `class="..."`, `:class`, `[ngClass]`, or `cn()` / `clsx()` call to instantly see all matching CSS definitions. |
-| **Tailwind Decoder** | Automatically decodes Tailwind utility classes (`bg-red-500`, `p-4`, `flex`) into their generated CSS equivalents, combined into a single block. |
+| **Tailwind Decoder** | Decodes Tailwind utilities into the CSS they generate — including **variants** (`hover:`, `md:`, `dark:`, `group-hover:`, `peer-checked:`, `aria-*`, `data-*`, `[&>*]:`, `@container`), **opacity** (`bg-red-500/50`), negative values (`-mt-4`), `!important`, and **Tailwind v4** syntax (`bg-(--brand)`, `p-13`, `[mask-type:luminance]`). |
+| **Tailwind v4 `@theme`** | Custom colours, breakpoints and spacing declared in your project's `@theme { … }` blocks are picked up automatically, so `bg-brand` or `tablet:flex` decode correctly. |
+| **Autocomplete** | Class names from your stylesheets are suggested inside `class` / `className` / `cn()` — classes from the current file and imported stylesheets first, with the rule shown in the details pane. |
+| **CSS Modules** | Hover, `F12` and autocomplete for `styles.button`, `styles['btn-primary']` and camelCase access (`styles.btnPrimary` → `.btn-primary`), scoped to the imported `.module.css/scss/sass/less` file. |
+| **Find All References** | `Shift+F12` on a class (in markup or on a selector in a stylesheet) lists every definition and usage across the workspace. |
 | **Unknown Class Detection** | Classes with no CSS definition in the workspace and no Tailwind match are flagged with a `❓ No CSS found` section. |
 | **Grouped Output** | Custom CSS classes each get their own section. All Tailwind classes are combined into one `⚡ Tailwind` block for clean, scannable output. |
-| **Workspace-wide Indexing** | Scans your entire workspace for `.css`, `.scss`, `.sass`, `.less`, and inline `<style>` blocks in `.vue`, `.svelte`, `.astro`, `.html`, `.jsx`, `.tsx`. |
+| **Workspace-wide Indexing** | Scans your entire workspace for `.css`, `.scss`, `.sass`, `.less`, and inline `<style>` blocks in `.vue`, `.svelte`, `.astro`, `.html`, `.jsx`, `.tsx`. Class usages are also found in `.js` / `.ts` files (e.g. `cn()` calls in helpers). |
+| **Path Aliases** | Stylesheet imports through `tsconfig`/`jsconfig` `paths` (e.g. `@/styles/app.css`) are resolved, plus the common `@/` → `src/` default. |
 | **Clickable References** | Every found definition includes a clickable link to its file and line number, opening in a **new tab** for quick navigation. |
 | **Edit in Place** | Click **Edit** next to any CSS rule to open the source file with the rule **auto-selected** — modify and save directly. |
-| **Live Updates** | File watchers keep the CSS index updated automatically as you add, modify, or delete styles. |
+| **Live Updates** | File watchers keep the index current as you add, modify, or delete files — and stylesheets are re-indexed as you type, before you save. |
+| **Status Bar** | Shows how many classes are indexed; click it to re-index. |
 | **Reverse Lookup** | Hover over a class selector in CSS/SCSS/SASS/LESS files to see all template files where that class is used. |
 | **SCSS `&` Resolution** | Nested selectors using `&` are expanded so `&__title`, `&.active`, `&:hover`, and descendant nesting resolve to their final class names. |
 | **Create Missing Definitions** | Undefined classes show a hover link; use `Ctrl+.` (Quick Fix) to insert a rule into an imported stylesheet. |
 | **Go to Definition** | Press `F12` on a class to jump to its CSS/SCSS definition(s). Prefers imported stylesheets when multiple matches exist. |
-| **Configurable** | Customize utility function names and exclude patterns via VS Code settings. |
+| **Configurable** | Customize utility function names, exclude patterns, and turn individual features on or off. |
 
 ---
 
@@ -245,6 +251,50 @@ Hovering `btn-primary` and choosing **Define** appends to `button.scss`:
 
 Place the cursor on a class name and press `F12` (or right-click → **Go to Definition**). Class Spy opens the matching CSS/SCSS rule. When multiple definitions exist, results from the current file and imported stylesheets appear first.
 
+### 10. Tailwind variants & modifiers
+
+Every class is decoded with its variants, so you can see exactly when a style applies:
+
+```html
+<button class="md:hover:bg-sky-500/75 -mt-2 dark:text-white">
+```
+
+```css
+/* md:hover:bg-sky-500/75 */
+@media (width >= 768px) {
+  &:hover {
+    background-color: rgb(14 165 233 / 0.75);
+  }
+}
+
+/* -mt-2 */
+margin-top: -8px;
+
+/* dark:text-white */
+@media (prefers-color-scheme: dark) {
+  color: #ffffff;
+}
+```
+
+### 11. Autocomplete
+
+Start typing inside `class="…"`, `className="…"` or `cn("…")` and Class Spy suggests the classes defined in your stylesheets. Classes from the current file and imported stylesheets are listed first, and the rule is previewed in the suggestion details.
+
+### 12. CSS Modules
+
+```tsx
+import styles from './Button.module.css';
+
+<button className={styles.btnPrimary} />   // hover / F12 → .btn-primary in Button.module.css
+<span className={styles['icon-left']} />   // bracket access works too
+```
+
+Type `styles.` to get completions for every class in the module. Names that aren't valid identifiers are inserted as `styles['btn-primary']`.
+
+### 13. Find All References
+
+Press `Shift+F12` on a class — in markup, on a CSS module property, or on a selector in a stylesheet — to list every definition and usage in the workspace.
+
 ---
 
 ## Supported Languages & Frameworks
@@ -255,6 +305,8 @@ Place the cursor on a class name and press `F12` (or right-click → **Go to Def
 - **Svelte** (`.svelte`)
 - **Astro** (`.astro`)
 - **Angular** templates (`[ngClass]`, `[class]`, `ng-class`)
+- **MDX** (`.mdx`)
+- **CSS Modules** (`*.module.css`, `.scss`, `.sass`, `.less`)
 
 ---
 
@@ -275,7 +327,11 @@ Class Spy can be configured via VS Code settings (`Ctrl+,` → search "Class Spy
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `classSpy.utilityFunctionNames` | `string[]` | `["cn", "clsx", "classNames"]` | Utility function names to detect class strings in. Add your own (e.g. `"tv"`, `"tw"`) if you use a custom class merging function. |
-| `classSpy.excludePatterns` | `string[]` | `["**/node_modules/**", "**/dist/**", "**/build/**", "**/.next/**", "**/out/**", "**/.turbo/**", "**/coverage/**"]` | Glob patterns to exclude from CSS indexing. |
+| `classSpy.excludePatterns` | `string[]` | `["**/node_modules/**", "**/dist/**", "**/build/**", "**/.next/**", "**/out/**", "**/.turbo/**", "**/coverage/**"]` | Glob patterns to exclude from CSS indexing. Changes apply immediately. |
+| `classSpy.completion.enabled` | `boolean` | `true` | Suggest class names inside class attributes, utility calls and after `styles.`. |
+| `classSpy.tailwind.enabled` | `boolean` | `true` | Decode Tailwind classes in hovers. Turn off if you only use custom CSS or prefer another Tailwind extension's hovers. |
+| `classSpy.showUnknownClasses` | `boolean` | `true` | Show the `❓ No CSS found` section. |
+| `classSpy.statusBar.enabled` | `boolean` | `true` | Show the indexed class count in the status bar. |
 
 ---
 
@@ -295,7 +351,8 @@ npm test
 
 | Module | Tests | Coverage |
 |--------|-------|----------|
-| **Tailwind Decoder** | 50+ utility classes decoded, arbitrary value syntax (`[...]`), invalid class handling | >90% |
+| **Tailwind Decoder** | 50+ utility classes decoded, arbitrary value syntax (`[...]`), variants, opacity/line-height modifiers, negatives, `!important`, v4 syntax and `@theme` tokens | >90% |
+| **CSS Modules & Completion** | Module import detection, `styles.x` / `styles['x']` references, camelCase mapping, scoped hovers, completion inside attributes and after `styles.` | — |
 | **CSS Indexer** | Selector parsing (simple, compound, nested `&` expansion), inline `<style>` extraction, deduplication, file watcher updates, `findUsages` caching | >85% |
 | **Hover Provider** | `class` / `className` / `cn()` extraction, grouped output (custom sections + combined Tailwind), unknown class detection, create-definition links, edge cases | >80% |
 | **Import Resolver** | ES import parsing for CSS/SCSS/SASS/LESS, relative path resolution, deduplication | >90% |

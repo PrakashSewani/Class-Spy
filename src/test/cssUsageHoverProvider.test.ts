@@ -57,8 +57,6 @@ suite('cssUsageHoverProvider', () => {
     setup(() => {
         indexer = new CssIndexer();
         indexer['index'].clear();
-        indexer['templateFiles'] = [];
-        indexer['fileContentCache'].clear();
         provider = new CssUsageHoverProvider(indexer);
     });
 
@@ -80,11 +78,7 @@ suite('cssUsageHoverProvider', () => {
         // Index a CSS class
         const css = '.btn { color: red; }';
         indexer['processCssText'](css, 'file:///test.css', '.css', 0);
-
-        // Add a template file to templateFiles and cache its content
-        const templateUri = { toString: () => 'file:///test.html' } as any;
-        indexer['templateFiles'] = [templateUri];
-        indexer['fileContentCache'].set('file:///test.html', ['<button class="btn">Click</button>']);
+        indexer.indexText(vscode.Uri.parse('file:///test.html'), ['<button class="btn">Click</button>'].join('\n'));
 
         const doc = createMockDocument(css, 'css', 'file:///test.css');
         const hover = await provider.provideHover(
@@ -101,12 +95,8 @@ suite('cssUsageHoverProvider', () => {
 
     test('groups usages by file', async () => {
         indexer['processCssText']('.card { display: flex; }', 'file:///styles.css', '.css', 0);
-
-        const templateUri1 = { toString: () => 'file:///a.html' } as any;
-        const templateUri2 = { toString: () => 'file:///b.html' } as any;
-        indexer['templateFiles'] = [templateUri1, templateUri2];
-        indexer['fileContentCache'].set('file:///a.html', ['<div class="card">A</div>']);
-        indexer['fileContentCache'].set('file:///b.html', ['<span class="card">B</span>']);
+        indexer.indexText(vscode.Uri.parse('file:///a.html'), ['<div class="card">A</div>'].join('\n'));
+        indexer.indexText(vscode.Uri.parse('file:///b.html'), ['<span class="card">B</span>'].join('\n'));
 
         const doc = createMockDocument('.card { display: flex; }', 'css', 'file:///styles.css');
         const hover = await provider.provideHover(
@@ -123,13 +113,10 @@ suite('cssUsageHoverProvider', () => {
 
     test('deduplicates lines within the same file', async () => {
         indexer['processCssText']('.item { margin: 0; }', 'file:///test.css', '.css', 0);
-
-        const templateUri = { toString: () => 'file:///test.html' } as any;
-        indexer['templateFiles'] = [templateUri];
-        indexer['fileContentCache'].set('file:///test.html', [
+        indexer.indexText(vscode.Uri.parse('file:///test.html'), [
             '<div class="item">A</div>',
             '<span class="item">B</span>',
-        ]);
+        ].join('\n'));
 
         const doc = createMockDocument('.item { margin: 0; }', 'css', 'file:///test.css');
         const hover = await provider.provideHover(
@@ -157,11 +144,8 @@ suite('cssUsageHoverProvider', () => {
 
     test('shows truncated long lines', async () => {
         indexer['processCssText']('.long { width: 100%; }', 'file:///test.css', '.css', 0);
-
-        const templateUri = { toString: () => 'file:///test.html' } as any;
-        indexer['templateFiles'] = [templateUri];
         const longLine = '<div class="long">' + 'x'.repeat(100) + '</div>';
-        indexer['fileContentCache'].set('file:///test.html', [longLine]);
+        indexer.indexText(vscode.Uri.parse('file:///test.html'), [longLine].join('\n'));
 
         const doc = createMockDocument('.long { width: 100%; }', 'css', 'file:///test.css');
         const hover = await provider.provideHover(
