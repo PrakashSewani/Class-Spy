@@ -2,6 +2,21 @@
 
 All notable changes to the "Class Spy" extension will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Class Hierarchy view** — a Class Spy icon in the Activity Bar shows the element tree of the active JSX/TSX, HTML, Vue, Svelte, Astro or Angular file with the classes on each element. Hover an element for its CSS, decoded Tailwind and final combined styles; click to jump to it. The selection follows the cursor (`classSpy.hierarchy.followCursor`).
+- **Class rows** under each element, colour-coded (custom CSS, Tailwind, `group`/`peer` marker, unknown), with Go to Definition, Find All References, Copy and Create CSS Rule.
+- **Component drill-down** — expand a component to see the elements it renders, followed through imports, `tsconfig` path aliases and barrel re-exports.
+- **Copy CSS Selector** and **Create CSS Rule…** for any element, with selectors built from your own classes (Tailwind utilities are left out).
+- **Problem checks** — unknown classes, `group-*`/`peer-*` variants without a `group`/`peer`, BEM elements outside their block, modifiers without their base class, and conflicting utilities (`p-2 p-4`, `flex hidden`). Counts show as badges on elements and the view icon.
+- **Filters** — show only elements with classes, only elements with problems, or only elements using a given class.
+- **Stylesheet Classes view** — every stylesheet's classes with usage counts; unused classes are dimmed and can be shown on their own.
+
+### Fixed
+- `group`, `peer` and their named forms (`group/item`) are no longer reported as "No CSS found".
+- `size-*` utilities (Tailwind 3.4+) are decoded instead of being flagged as unknown.
+
 ## [1.5.0] - 2026-11-28
 
 ### Added
