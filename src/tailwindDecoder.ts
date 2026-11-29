@@ -432,6 +432,13 @@ const handlers: Record<string, Handler> = {
         return undefined;
     },
 
+    // Tailwind 3.4+: width and height together.
+    size: (p) => {
+        const map: Record<string, string> = { 'auto': 'auto', 'min': 'min-content', 'max': 'max-content', 'fit': 'fit-content' };
+        const v = map[p[1]] ?? getSize(joinRest(p, 1));
+        return v ? `width: ${v};\nheight: ${v};` : undefined;
+    },
+
     min: (p) => {
         if (p[1] === 'w') {
             const map: Record<string, string> = { 'full': '100%', 'min': 'min-content', 'max': 'max-content', 'fit': 'fit-content' };

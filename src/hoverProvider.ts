@@ -5,6 +5,7 @@ import { extractClassList, extractClassAtPosition } from './classExtractor';
 import { findImportedStylesheets } from './importResolver';
 import { sortDefinitionsByRelevance } from './definitionSort';
 import { commandLink, createHoverMarkdown, escapeMarkdown, inlineCode } from './markdown';
+import { isTailwindMarker } from './classAnalysis';
 import { getCssModuleReferenceAt, resolveCssModuleDefinitions } from './cssModules';
 
 const MAX_DEFS_PER_CLASS = 5;
@@ -40,69 +41,13 @@ export class CssHoverProvider implements vscode.HoverProvider {
             : unique;
 
         const contents = createHoverMarkdown();
-        let hasContent = false;
-        const separator = () => {
-            if (hasContent) contents.appendMarkdown(`---  \n\n`);
-        };
-
         const classTags = classList
             .map(c => (c === hovered ? `**${inlineCode(c)}**` : inlineCode(c)))
             .join('  ');
         contents.appendMarkdown(`**Class Spy**  \n`);
         contents.appendMarkdown(`${classTags}  \n\n`);
 
-        // 1. Custom CSS classes — each gets its own section
-        for (const cls of ordered) {
-            const defs = this.indexer.getDefinitions(cls);
-            if (defs.length === 0) {
-                continue;
-            }
-            separator();
-            appendDefinitions(contents, cls, defs, document);
-            hasContent = true;
-        }
-
-        // 2. All Tailwind classes — combined into one block
-        const tailwindStyles: string[] = [];
-        const unknownClasses: string[] = [];
-        for (const cls of ordered) {
-            const tw = tailwind ? decodeTailwindClass(cls) : undefined;
-            if (tw) {
-                tailwindStyles.push(tailwindStyles.length > 0 || ordered.length > 1 ? `/* ${cls.replace(/\*\//g, '*\\/')} */\n${tw}` : tw);
-            } else if (this.indexer.getDefinitions(cls).length === 0) {
-                unknownClasses.push(cls);
-            }
-        }
-
-        if (tailwindStyles.length > 0) {
-            separator();
-            contents.appendMarkdown(`#### ⚡ Tailwind  \n\n`);
-            contents.appendCodeblock(tailwindStyles.join('\n\n'), 'css');
-            hasContent = true;
-        }
-
-        // 3. Unknown classes (no CSS and not Tailwind)
-        if (showUnknown && tailwind && unknownClasses.length > 0) {
-            separator();
-            contents.appendMarkdown(`#### ❓ No CSS found  \n\n`);
-            contents.appendMarkdown(`${unknownClasses.map(inlineCode).join('  ')}  \n`);
-
-            const imports = findImportedStylesheets(document);
-            if (imports.length > 0) {
-                contents.appendMarkdown(`\n`);
-                for (const cls of unknownClasses) {
-                    contents.appendMarkdown(
-                        `${commandLink(`Define ${inlineCode('.' + cls)}`, 'classSpy.createClassDefinition', [cls, document.uri.toString()])} &nbsp; `
-                    );
-                }
-                contents.appendMarkdown(`  \n`);
-            }
-
-            contents.appendMarkdown(`\n*These classes have no CSS definitions in the workspace and are not Tailwind utilities.*  \n`);
-            hasContent = true;
-        }
-
-        if (!hasContent) {
+        if (!appendClassDetails(contents, this.indexer, ordered, document, { tailwind, showUnknown })) {
             return undefined;
         }
 
@@ -134,6 +79,77 @@ export class CssHoverProvider implements vscode.HoverProvider {
         appendDefinitions(contents, resolved.className, resolved.defs, document);
         return new vscode.Hover(contents, ref.range);
     }
+}
+
+/**
+ * Render the custom CSS, decoded Tailwind and "no CSS found" sections for a
+ * list of classes. Shared by the editor hover and the Class Hierarchy view.
+ * Returns false when nothing was rendered.
+ */
+export function appendClassDetails(
+    contents: vscode.MarkdownString,
+    indexer: CssIndexer,
+    ordered: string[],
+    document: vscode.TextDocument,
+    { tailwind, showUnknown } = config()
+): boolean {
+    let hasContent = false;
+    const separator = () => {
+        if (hasContent) contents.appendMarkdown(`---  \n\n`);
+    };
+
+    // 1. Custom CSS classes — each gets its own section
+    for (const cls of ordered) {
+        const defs = indexer.getDefinitions(cls);
+        if (defs.length === 0) {
+            continue;
+        }
+        separator();
+        appendDefinitions(contents, cls, defs, document);
+        hasContent = true;
+    }
+
+    // 2. All Tailwind classes — combined into one block
+    const tailwindStyles: string[] = [];
+    const unknownClasses: string[] = [];
+    for (const cls of ordered) {
+        const tw = tailwind ? decodeTailwindClass(cls) : undefined;
+        if (tw) {
+            tailwindStyles.push(tailwindStyles.length > 0 || ordered.length > 1 ? `/* ${cls.replace(/\*\//g, '*\\/')} */\n${tw}` : tw);
+        } else if (indexer.getDefinitions(cls).length === 0 && !isTailwindMarker(cls)) {
+            unknownClasses.push(cls);
+        }
+    }
+
+    if (tailwindStyles.length > 0) {
+        separator();
+        contents.appendMarkdown(`#### ⚡ Tailwind  \n\n`);
+        contents.appendCodeblock(tailwindStyles.join('\n\n'), 'css');
+        hasContent = true;
+    }
+
+    // 3. Unknown classes (no CSS and not Tailwind)
+    if (showUnknown && tailwind && unknownClasses.length > 0) {
+        separator();
+        contents.appendMarkdown(`#### ❓ No CSS found  \n\n`);
+        contents.appendMarkdown(`${unknownClasses.map(inlineCode).join('  ')}  \n`);
+
+        const imports = findImportedStylesheets(document);
+        if (imports.length > 0) {
+            contents.appendMarkdown(`\n`);
+            for (const cls of unknownClasses) {
+                contents.appendMarkdown(
+                    `${commandLink(`Define ${inlineCode('.' + cls)}`, 'classSpy.createClassDefinition', [cls, document.uri.toString()])} &nbsp; `
+                );
+            }
+            contents.appendMarkdown(`  \n`);
+        }
+
+        contents.appendMarkdown(`\n*These classes have no CSS definitions in the workspace and are not Tailwind utilities.*  \n`);
+        hasContent = true;
+    }
+
+    return hasContent;
 }
 
 function safeClassAtPosition(document: vscode.TextDocument, position: vscode.Position): string | undefined {

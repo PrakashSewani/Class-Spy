@@ -73,6 +73,107 @@
       {
         "command": "classSpy.createClassDefinition",
         "title": "Class Spy: Create Class Definition"
+      },
+      {
+        "command": "classSpy.hierarchy.refresh",
+        "title": "Refresh Class Hierarchy",
+        "category": "Class Spy",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "classSpy.hierarchy.filter",
+        "title": "Filter Class Hierarchy…",
+        "category": "Class Spy",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "classSpy.hierarchy.clearFilter",
+        "title": "Clear Class Hierarchy Filter",
+        "category": "Class Spy",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "classSpy.hierarchy.filterByClass",
+        "title": "Show Elements Using Class…",
+        "category": "Class Spy",
+        "icon": "$(search)"
+      },
+      {
+        "command": "classSpy.hierarchy.showClassNodes",
+        "title": "Show Classes as Tree Rows",
+        "category": "Class Spy"
+      },
+      {
+        "command": "classSpy.hierarchy.hideClassNodes",
+        "title": "Hide Class Rows (Show Classes Inline Only)",
+        "category": "Class Spy"
+      },
+      {
+        "command": "classSpy.hierarchy.reveal",
+        "title": "Reveal Element in Editor",
+        "category": "Class Spy"
+      },
+      {
+        "command": "classSpy.hierarchy.copySelector",
+        "title": "Copy CSS Selector",
+        "category": "Class Spy",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "classSpy.hierarchy.copyClasses",
+        "title": "Copy Classes",
+        "category": "Class Spy"
+      },
+      {
+        "command": "classSpy.hierarchy.copyClass",
+        "title": "Copy Class Name",
+        "category": "Class Spy"
+      },
+      {
+        "command": "classSpy.hierarchy.createRule",
+        "title": "Create CSS Rule…",
+        "category": "Class Spy",
+        "icon": "$(add)"
+      },
+      {
+        "command": "classSpy.hierarchy.goToDefinition",
+        "title": "Go to Definition",
+        "category": "Class Spy",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "classSpy.hierarchy.findReferences",
+        "title": "Find All References",
+        "category": "Class Spy",
+        "icon": "$(references)"
+      },
+      {
+        "command": "classSpy.classes.showUnusedOnly",
+        "title": "Show Unused Classes Only",
+        "category": "Class Spy",
+        "icon": "$(eye-closed)"
+      },
+      {
+        "command": "classSpy.classes.showAll",
+        "title": "Show All Classes",
+        "category": "Class Spy",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "classSpy.classes.open",
+        "title": "Open Class Definition",
+        "category": "Class Spy"
+      },
+      {
+        "command": "classSpy.classes.copy",
+        "title": "Copy Class Name",
+        "category": "Class Spy"
+      },
+      {
+        "command": "classSpy.classes.findReferences",
+        "title": "Find All References",
+        "category": "Class Spy",
+        "icon": "$(references)"
       }
     ],
     "configuration": {
@@ -125,8 +226,233 @@
           "type": "boolean",
           "default": true,
           "description": "Show the number of indexed classes in the status bar (click to re-index)."
+        },
+        "classSpy.hierarchy.followCursor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Select the element under the cursor in the Class Hierarchy view as you move around the editor."
+        },
+        "classSpy.hierarchy.showClassNodes": {
+          "type": "boolean",
+          "default": true,
+          "description": "In the Class Hierarchy view, list each class as its own row under its element (with hover, Go to Definition and Find All References)."
+        },
+        "classSpy.hierarchy.showFinalStyles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the combined declarations of an element's classes in Class Hierarchy tooltips."
+        },
+        "classSpy.hierarchy.checks.groupPeer": {
+          "type": "boolean",
+          "default": true,
+          "description": "Flag `group-*` / `peer-*` variants when no ancestor has `group` (or no earlier sibling has `peer`)."
+        },
+        "classSpy.hierarchy.checks.bem": {
+          "type": "boolean",
+          "default": true,
+          "description": "Flag BEM elements (`card__title`) outside their block and modifiers (`btn--primary`) without their base class."
+        },
+        "classSpy.hierarchy.checks.conflicts": {
+          "type": "boolean",
+          "default": true,
+          "description": "Flag Tailwind utilities on the same element that set the same property to different values (e.g. `p-2 p-4`, `flex hidden`)."
         }
       }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "classSpy",
+          "title": "Class Spy",
+          "icon": "images/activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "classSpy": [
+        {
+          "id": "classSpy.hierarchy",
+          "name": "Class Hierarchy",
+          "icon": "images/activitybar.svg",
+          "contextualTitle": "Class Spy"
+        },
+        {
+          "id": "classSpy.classes",
+          "name": "Stylesheet Classes",
+          "icon": "images/activitybar.svg",
+          "contextualTitle": "Class Spy",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "classSpy.hierarchy",
+        "contents": "No elements found in the active editor.\n\nOpen a JSX, TSX, HTML, Vue, Svelte, Astro or Angular file to see its element tree and the classes on each element. Hover an element to see its CSS, click it to jump there."
+      },
+      {
+        "view": "classSpy.classes",
+        "contents": "No class definitions indexed yet.\n\nClass Spy lists every class defined in your .css, .scss, .sass and .less files here, with how often each is used.\n[Re-index Workspace](command:classSpy.refreshIndex)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "classSpy.hierarchy.clearFilter",
+          "when": "view == classSpy.hierarchy && classSpy.hierarchy.filtered",
+          "group": "navigation@0"
+        },
+        {
+          "command": "classSpy.hierarchy.filter",
+          "when": "view == classSpy.hierarchy",
+          "group": "navigation@1"
+        },
+        {
+          "command": "classSpy.hierarchy.refresh",
+          "when": "view == classSpy.hierarchy",
+          "group": "navigation@2"
+        },
+        {
+          "command": "classSpy.hierarchy.filterByClass",
+          "when": "view == classSpy.hierarchy",
+          "group": "1_filter@1"
+        },
+        {
+          "command": "classSpy.hierarchy.hideClassNodes",
+          "when": "view == classSpy.hierarchy && config.classSpy.hierarchy.showClassNodes",
+          "group": "2_display@1"
+        },
+        {
+          "command": "classSpy.hierarchy.showClassNodes",
+          "when": "view == classSpy.hierarchy && !config.classSpy.hierarchy.showClassNodes",
+          "group": "2_display@1"
+        },
+        {
+          "command": "classSpy.classes.showUnusedOnly",
+          "when": "view == classSpy.classes && !classSpy.classes.unusedOnly",
+          "group": "navigation@1"
+        },
+        {
+          "command": "classSpy.classes.showAll",
+          "when": "view == classSpy.classes && classSpy.classes.unusedOnly",
+          "group": "navigation@1"
+        },
+        {
+          "command": "classSpy.refreshIndex",
+          "when": "view == classSpy.classes",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "classSpy.hierarchy.copySelector",
+          "when": "view == classSpy.hierarchy && viewItem =~ /^element/",
+          "group": "inline@1"
+        },
+        {
+          "command": "classSpy.hierarchy.copySelector",
+          "when": "view == classSpy.hierarchy && viewItem =~ /^element/",
+          "group": "1_copy@1"
+        },
+        {
+          "command": "classSpy.hierarchy.copyClasses",
+          "when": "view == classSpy.hierarchy && viewItem == element.classed",
+          "group": "1_copy@2"
+        },
+        {
+          "command": "classSpy.hierarchy.createRule",
+          "when": "view == classSpy.hierarchy && viewItem =~ /^element/",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "classSpy.hierarchy.goToDefinition",
+          "when": "view == classSpy.hierarchy && viewItem =~ /^class\\.(custom|both)$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "classSpy.hierarchy.createRule",
+          "when": "view == classSpy.hierarchy && viewItem == class.unknown",
+          "group": "inline@1"
+        },
+        {
+          "command": "classSpy.hierarchy.goToDefinition",
+          "when": "view == classSpy.hierarchy && viewItem =~ /^class\\.(custom|both)$/",
+          "group": "1_nav@1"
+        },
+        {
+          "command": "classSpy.hierarchy.findReferences",
+          "when": "view == classSpy.hierarchy && viewItem =~ /^class\\./",
+          "group": "1_nav@2"
+        },
+        {
+          "command": "classSpy.hierarchy.filterByClass",
+          "when": "view == classSpy.hierarchy && viewItem =~ /^class\\./",
+          "group": "1_nav@3"
+        },
+        {
+          "command": "classSpy.hierarchy.copyClass",
+          "when": "view == classSpy.hierarchy && viewItem =~ /^class\\./",
+          "group": "2_copy@1"
+        },
+        {
+          "command": "classSpy.hierarchy.createRule",
+          "when": "view == classSpy.hierarchy && viewItem =~ /^class\\.(unknown|tailwind)$/",
+          "group": "3_edit@1"
+        },
+        {
+          "command": "classSpy.classes.findReferences",
+          "when": "view == classSpy.classes && viewItem =~ /^sheetClass/",
+          "group": "inline@1"
+        },
+        {
+          "command": "classSpy.classes.findReferences",
+          "when": "view == classSpy.classes && viewItem =~ /^sheetClass/",
+          "group": "1_nav@1"
+        },
+        {
+          "command": "classSpy.classes.copy",
+          "when": "view == classSpy.classes && viewItem =~ /^sheetClass/",
+          "group": "2_copy@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "classSpy.hierarchy.reveal",
+          "when": "false"
+        },
+        {
+          "command": "classSpy.openFile",
+          "when": "false"
+        },
+        {
+          "command": "classSpy.editStyle",
+          "when": "false"
+        },
+        {
+          "command": "classSpy.classes.open",
+          "when": "false"
+        },
+        {
+          "command": "classSpy.hierarchy.copyClass",
+          "when": "false"
+        },
+        {
+          "command": "classSpy.hierarchy.goToDefinition",
+          "when": "false"
+        },
+        {
+          "command": "classSpy.hierarchy.findReferences",
+          "when": "false"
+        },
+        {
+          "command": "classSpy.classes.copy",
+          "when": "false"
+        },
+        {
+          "command": "classSpy.classes.findReferences",
+          "when": "false"
+        }
+      ]
     }
   },
   "scripts": {

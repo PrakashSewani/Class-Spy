@@ -45,6 +45,9 @@ No more switching between files, no more "where did I define this style?", no mo
 | Feature | Description |
 |---------|-------------|
 | **Hover Reveal** | Hover over any `className="..."`, `class="..."`, `:class`, `[ngClass]`, or `cn()` / `clsx()` call to instantly see all matching CSS definitions. |
+| **Class Hierarchy View** | A **Class Spy** icon in the Activity Bar opens an element tree of the active JSX/TSX/HTML/Vue/Svelte/Astro file. Each element shows its classes; hover for the CSS, decoded Tailwind and the element's **final combined styles**, click to jump to it, and the selection follows your cursor. Classes are listed as their own rows with Go to Definition, Find All References and Create CSS Rule. Components can be expanded to show the elements they render, followed through imports, path aliases and barrel files. Right-click an element to **copy its CSS selector** (`section.card > header > button.btn`) or create a rule for it. |
+| **Problem Checks** | The hierarchy flags unknown classes, `group-*`/`peer-*` variants with no `group`/`peer` above them, BEM elements outside their block or modifiers without their base class, and conflicting utilities such as `p-2 p-4` or `flex hidden`. Problem counts appear as badges, and a filter shows only the elements with problems, or only those using a given class. |
+| **Stylesheet Classes View** | Every stylesheet with the classes it defines and how often each is used. Unused classes are dimmed and can be shown on their own. |
 | **Tailwind Decoder** | Decodes Tailwind utilities into the CSS they generate — including **variants** (`hover:`, `md:`, `dark:`, `group-hover:`, `peer-checked:`, `aria-*`, `data-*`, `[&>*]:`, `@container`), **opacity** (`bg-red-500/50`), negative values (`-mt-4`), `!important`, and **Tailwind v4** syntax (`bg-(--brand)`, `p-13`, `[mask-type:luminance]`). |
 | **Tailwind v4 `@theme`** | Custom colours, breakpoints and spacing declared in your project's `@theme { … }` blocks are picked up automatically, so `bg-brand` or `tablet:flex` decode correctly. |
 | **Autocomplete** | Class names from your stylesheets are suggested inside `class` / `className` / `cn()` — classes from the current file and imported stylesheets first, with the rule shown in the details pane. |
@@ -332,6 +335,12 @@ Class Spy can be configured via VS Code settings (`Ctrl+,` → search "Class Spy
 | `classSpy.tailwind.enabled` | `boolean` | `true` | Decode Tailwind classes in hovers. Turn off if you only use custom CSS or prefer another Tailwind extension's hovers. |
 | `classSpy.showUnknownClasses` | `boolean` | `true` | Show the `❓ No CSS found` section. |
 | `classSpy.statusBar.enabled` | `boolean` | `true` | Show the indexed class count in the status bar. |
+| `classSpy.hierarchy.followCursor` | `boolean` | `true` | Select the element under the cursor in the Class Hierarchy view. |
+| `classSpy.hierarchy.showClassNodes` | `boolean` | `true` | List each class as its own row under its element. |
+| `classSpy.hierarchy.showFinalStyles` | `boolean` | `true` | Show an element's combined declarations in its tooltip. |
+| `classSpy.hierarchy.checks.groupPeer` | `boolean` | `true` | Flag `group-*` / `peer-*` variants without a matching `group` / `peer`. |
+| `classSpy.hierarchy.checks.bem` | `boolean` | `true` | Flag BEM elements outside their block and modifiers without their base class. |
+| `classSpy.hierarchy.checks.conflicts` | `boolean` | `true` | Flag Tailwind utilities that set the same property to different values. |
 
 ---
 

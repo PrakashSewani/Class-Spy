@@ -7,6 +7,8 @@ import { createClassDefinition } from './createClassCommand';
 import { CssDefinitionProvider, CssReferenceProvider } from './definitionProvider';
 import { ClassCompletionProvider } from './completionProvider';
 import { clearAliasCache } from './importResolver';
+import { registerClassHierarchyView } from './classHierarchyView';
+import { registerClassesView } from './classesView';
 
 export function activate(context: vscode.ExtensionContext) {
     const outputChannel = vscode.window.createOutputChannel('Class Spy');
@@ -177,6 +179,9 @@ export function activate(context: vscode.ExtensionContext) {
             createClassDefinition(indexer, className, documentUriStr, targetUriStr);
         })
     );
+
+    registerClassHierarchyView(context, indexer);
+    registerClassesView(context, indexer);
 
     indexer.activate(context);
 }

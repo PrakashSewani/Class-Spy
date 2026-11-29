@@ -6,7 +6,9 @@ export async function createClassDefinition(
     indexer: CssIndexer,
     className: string,
     documentUriStr?: string,
-    targetUriStr?: string
+    targetUriStr?: string,
+    /** Full selector for the rule; defaults to `.className`. */
+    selector?: string
 ): Promise<void> {
     let targetUri: vscode.Uri | undefined;
 
@@ -75,7 +77,7 @@ export async function createClassDefinition(
         : originalText.endsWith('\n')
             ? '\n'
             : '\n\n';
-    const newRule = `.${className} {\n    \n}`;
+    const newRule = `${selector ?? `.${className}`} {\n    \n}`;
     const insertText = `${prefix}${newRule}\n`;
 
     await editor.edit(editBuilder => {

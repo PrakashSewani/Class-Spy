@@ -203,6 +203,26 @@ export class CssIndexer {
         return this.index.get(className) || [];
     }
 
+    /** Files that define at least one class, with the classes each defines. */
+    getDefinitionFiles(): Map<string, string[]> {
+        const out = new Map<string, string[]>();
+        for (const [uri, classes] of this.fileClasses) {
+            if (classes.size > 0) out.set(uri, [...classes]);
+        }
+        return out;
+    }
+
+    /** class name → number of lines that use it, across all indexed markup and scripts. */
+    getUsageCounts(): Map<string, number> {
+        const counts = new Map<string, number>();
+        for (const usageMap of this.fileUsages.values()) {
+            for (const [cls, lines] of usageMap) {
+                counts.set(cls, (counts.get(cls) ?? 0) + lines.length);
+            }
+        }
+        return counts;
+    }
+
     async findUsages(className: string, token?: vscode.CancellationToken): Promise<ClassUsage[]> {
         await this.ready();
         const usages: ClassUsage[] = [];
