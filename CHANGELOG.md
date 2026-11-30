@@ -4,6 +4,8 @@ All notable changes to the "Class Spy" extension will be documented in this file
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-30
+
 ### Added
 - **Class Hierarchy view** — a Class Spy icon in the Activity Bar shows the element tree of the active JSX/TSX, HTML, Vue, Svelte, Astro or Angular file with the classes on each element. Hover an element for its CSS, decoded Tailwind and final combined styles; click to jump to it. The selection follows the cursor (`classSpy.hierarchy.followCursor`).
 - **Class rows** under each element, colour-coded (custom CSS, Tailwind, `group`/`peer` marker, unknown), with Go to Definition, Find All References, Copy and Create CSS Rule.

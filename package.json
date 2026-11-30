@@ -3,7 +3,7 @@
   "displayName": "Class Spy",
   "description": "Hover, autocomplete and jump to CSS for any class — custom CSS, SCSS, CSS Modules and fully decoded Tailwind (variants, opacity, v4 @theme) in HTML, React, Vue, Svelte, Astro and Angular.",
   "icon": "images/icon.png",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "publisher": "PrakashSewani",
   "license": "MIT",
   "repository": {
